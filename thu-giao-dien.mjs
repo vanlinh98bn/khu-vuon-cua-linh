@@ -61,6 +61,7 @@ await mo('maytinh', 9471, 1280, 860, async t => {
 
   await t.nap(vuonLon()); await t.anh('3-qua'); await t.nut('Nhận quà'); await t.anh('4-vuonlon');
   await t.js(`document.querySelector('main').scrollTop=9999;document.getElementById('giua').scrollTop=9999`); await t.anh('5-cavoi');
+  t.dung(await t.js(`document.querySelectorAll('#ke>div>img').length===4&&document.querySelectorAll('#ke>div').length===4`), 'mỗi hàng chậu phải có một tấm kệ');
   await t.nut('Xưởng'); await t.nut('Làm'); S = await t.luu(); t.dung(S.may.ep.length === 1, 'làm món'); await t.anh('6-xuong'); await t.nut('Đóng');
   await t.nut('Kho'); await t.nut('Bán hết'); await t.anh('7-kho'); await t.nut('Đóng');
   await t.nut('Sổ cây'); await t.anh('8-so'); await t.nut('Đóng');

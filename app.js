@@ -37,7 +37,7 @@
       $('vuon').append(b); chauEl.push({ b, svg: b.firstChild, them: b.lastChild });
     }
     while (chauEl.length > n) chauEl.pop().b.remove();
-    ghi('ke', '<div><img src="' + V.anh('ke') + '" alt=""></div>'.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
+    ghi('ke', `<div><img src="${V.anh('ke')}" alt=""></div>`.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
     chauEl.forEach((e, i) => {
       const p = S.chau[i];
       if (!p) {
