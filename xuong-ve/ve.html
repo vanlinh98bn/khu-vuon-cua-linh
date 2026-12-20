@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset="utf-8"><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoomEnvironment } from './node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+import * as M from './mau.js';
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.08; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0, 0);
+const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+function canh(g, den = 1) {
+  const s = new T.Scene(); s.environment = env; s.environmentIntensity = .42; s.add(g);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = !o.userData.kbong; o.receiveShadow = true; } });
+  const k = new T.DirectionalLight('#fff1dc', 3.1); k.position.set(-4, 8, 6); k.target.position.set(0, 1.8, 0); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -3.4, right: 3.4, top: 3.6, bottom: -3.4, near: 1, far: 20 }); k.shadow.bias = -.0006; k.shadow.normalBias = .02; k.shadow.radius = 4;
+  const p = new T.DirectionalLight('#bcd4ff', .9); p.position.set(5, 3, -3); s.add(k, k.target, p); return s;
+}
+function anh(s, cam, w, h, q) { // dựng gấp đôi rồi thu nhỏ cho mịn cạnh
+  r.setSize(w * 2, h * 2, false); r.render(s, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, w, h); s.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isDirectionalLight) o.dispose(); }); return c.toDataURL('image/webp', q);
+}
+const NG = .24; // góc nhìn từ trên xuống
+function camCay() { const c = new T.OrthographicCamera(-1.85, 1.85, 2.59, -2.59, .1, 40), t = new T.Vector3(0, 2.33, 0); c.position.set(0, t.y + sin(NG) * 12, cos(NG) * 12); c.lookAt(t); return c; }
+const { sin, cos } = Math;
+window.VE = {
+  cay(id, f) { const g = M.duncay(id, f), che = M.chau(1, new T.MeshBasicMaterial({ colorWrite: false })), bong = M.chau(1, new T.ShadowMaterial({ opacity: .42, depthFunc: T.LessEqualDepth })); che.traverse(o => { o.renderOrder = -1; o.userData.kbong = 1; }); bong.traverse(o => { o.renderOrder = 2; o.userData.kbong = 1; }); const s = canh(new T.Group().add(g, che, bong)); return anh(s, camCay(), 320, 448, .86); },
+  chau(cap) { M.gieo(5); const san = new T.Mesh(new T.PlaneGeometry(20, 20), new T.ShadowMaterial({ opacity: .45 })); san.rotation.x = -Math.PI / 2; return anh(canh(new T.Group().add(M.chau(cap), san)), camCay(), 320, 448, .88); },
+  vat(id) { const g = M.dunvat(id); g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g, true), c = b.getCenter(new T.Vector3()); g.position.sub(c); g.position.y += 1.8; const w = new T.Group().add(g), a = .3, h = b.getSize(new T.Vector3()), R = Math.max(h.x, h.y * cos(a) + h.z * sin(a)) / 2 * 1.04, cam = new T.OrthographicCamera(-R, R, R, -R, .1, 40); cam.position.set(0, 1.8 + sin(a) * 12, cos(a) * 12); cam.lookAt(0, 1.8, 0); return anh(canh(w), cam, 160, 160, .88); },
+  ke() { // tấm ván kệ, nhìn cùng góc với chậu
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#7a5638'; x.fillRect(0, 0, 2048, 512);
+    for (let i = 0; i < 900; i++) { const y = Math.random() * 512, a = Math.random() * 7, b = 2 + Math.random() * 7; x.strokeStyle = Math.random() > .5 ? `rgba(40,22,10,${Math.random() * .22})` : `rgba(214,168,118,${Math.random() * .16})`; x.lineWidth = .5 + Math.random() * 2.4; x.beginPath(); for (let k = 0; k <= 2048; k += 32) x.lineTo(k, y + Math.sin(k / 260 + a) * b + Math.sin(k / 90 + a * 3) * b * .2); x.stroke(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshPhysicalMaterial({ map: t, roughness: .62, bumpMap: t, bumpScale: 2 });
+    const van = new T.Mesh(new T.BoxGeometry(22, .34, 2.7), m); van.position.y = -.17; const s = canh(new T.Group().add(van)); const cam = new T.OrthographicCamera(-11, 11, .55, -.75, .1, 40); cam.position.set(0, sin(NG) * 12, cos(NG) * 12); cam.lookAt(0, 0, 0); return anh(s, cam, 1320, 78, .9);
+  },
+  troi(v) { // biển mây và núi, tính theo tia
+    const B = [['#3c74a8', '#e2b48c', '#ffe0b4', '#5f7690', .16, .35], ['#2f6fa8', '#9cc6d8', '#fdf6e6', '#557f96', .55, .2], ['#63709f', '#dca3a8', '#ffd2c4', '#6d6b8c', .2, -.4], ['#4a4a7a', '#f09a55', '#ffb565', '#7a5f70', .07, .3], ['#0d1730', '#34456f', '#b9c9ec', '#1c2742', .5, -.35]][v];
+    const m = new T.ShaderMaterial({ uniforms: { A: { value: new T.Color(B[0]) }, H: { value: new T.Color(B[1]) }, S: { value: new T.Color(B[2]) }, N: { value: new T.Color(B[3]) }, sd: { value: new T.Vector3(B[5], B[4], -1).normalize() }, dem: { value: v === 4 ? 1 : 0 } }, vertexShader: 'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 p;uniform vec3 A,H,S,N,sd;uniform float dem;
+      float h3(vec3 q){q=fract(q*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      float n3(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      float fb(vec3 q){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(q);q=q*2.03+vec3(3.1,1.7,5.3);a*=.5;}return s;}
+      float may(vec3 q){float t=-.55+1.0*fb(vec3(q.x*.35,4.,q.z*.35));return clamp((t-q.y)*1.5+(fb(q*1.5)-.5)*1.5,0.,1.);}
+      vec3 troi(vec3 d){float y=max(d.y,0.);vec3 c=mix(H,A,pow(smoothstep(0.,.62,y),.6));float s=max(dot(d,sd),0.);c+=S*(pow(s,6.)*.07+pow(s,60.)*.22+pow(s,1800.)*2.*(1.-dem*.3));float ci=smoothstep(.5,.85,fb(vec3(d.x/(y+.12)*1.1,1.,d.z/(y+.12)*.45)));c=mix(c,mix(H,vec3(1.),.35)*(1.-dem*.65),ci*.45*smoothstep(0.02,.25,y));if(dem>.5){vec3 g=floor(d*260.);c+=step(.9975,h3(g))*h3(g+7.)*vec3(.9,.95,1.)*smoothstep(.08,.3,y);}return c;}
+      void main(){vec3 o=vec3(0.,1.15,0.),d=normalize(vec3(p.x*1.15,p.y*.72+.02,-1.35));vec3 c=troi(d);
+        for(int i=3;i>=0;i--){float f=float(i),z=9.+f*7.,x=d.x/-d.z*z,hh=(.35+f*.28)+(.9+f*.55)*pow(fb(vec3(x*.22+f*9.,f,1.)),1.6)*2.2+.22*(fb(vec3(x*1.7,f,7.))-.5)-.9;float y=o.y+d.y/-d.z*z;float t=smoothstep(0.,.06+f*.02,hh-y);float tx=fb(vec3(x*2.5,y*5.,f));vec3 mc=mix(N*(.5+.6*tx),H,.22+f*.19);mc=mix(mc,H,smoothstep(1.2,-.4,y)*.55);c=mix(c,mc,t);}
+        float T=1.;vec3 L=vec3(0.);float t=1.2;for(int i=0;i<110;i++){vec3 q=o+d*t;if(q.y<.95){float m=may(q);if(m>.01){float l=may(q+sd*.45)*.6+may(q+sd*1.1)*.4;vec3 mc=mix(S*.98,mix(N,A,.35)*.8,clamp(l*1.7,0.,1.));mc=mix(mc,H,smoothstep(8.,30.,t)*.6);float a=1.-exp(-m*(.16+t*.045)*3.);L+=T*a*mc;T*=1.-a;if(T<.02)break;}}t+=.09+t*.028;if(t>34.)break;}
+        c=c*T+L;c+=S*pow(max(dot(d,sd),0.),8.)*.05;c*=1.-.16*dot(p,p)*.5;c+=(h3(vec3(gl_FragCoord.xy,1.))-.5)*.012;gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}` });
+    r.setSize(1440, 900, false); r.toneMapping = T.NoToneMapping; const s = new T.Scene(); s.add(new T.Mesh(new T.PlaneGeometry(2, 2), m)); r.render(s, new T.Camera()); r.toneMapping = T.NeutralToneMapping; return r.domElement.toDataURL('image/webp', .82);
+  },
+};
+window.DS = M.DS; window.XONG = 1;
+</script>

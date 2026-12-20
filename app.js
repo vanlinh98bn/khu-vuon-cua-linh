@@ -3,9 +3,7 @@
   const so = n => n.toLocaleString('vi-VN');
   const dongho = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s < 60 ? s + ' giây' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const ngay = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  document.body.insertAdjacentHTML('afterbegin', V.khoHinh);
-  $('than').innerHTML = V.caVoi;
-  $('troi').innerHTML = [[180, 8, 0], [280, 24, 40], [130, 45, 20], [320, 66, 65], [220, 82, 10]].map(([w, y, d]) => `<div style="top:${y}%">${V.may(w, 60 + w / 4, d)}</div>`).join('');
+  const hep = matchMedia('(max-width:860px)');
 
   // ---- Lưu
   let S, chon = 'dau', hopMo = null, luuDuoc = true;
@@ -35,21 +33,22 @@
     const n = S.chau.length + (S.chau.length < L.MAXCHAU && S.lv >= L.lvChau(S) ? 1 : 0);
     while (chauEl.length < n) {
       const b = document.createElement('button'); b.className = 'chau'; b.dataset.i = chauEl.length;
-      b.innerHTML = '<svg class="cay" viewBox="0 0 100 134" aria-hidden="true"></svg><div></div>';
+      b.innerHTML = '<div class="ly"></div><div></div>';
       $('vuon').append(b); chauEl.push({ b, svg: b.firstChild, them: b.lastChild });
     }
     while (chauEl.length > n) chauEl.pop().b.remove();
+    ghi('ke', '<div><img src="anh/ke.webp" alt=""></div>'.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
     chauEl.forEach((e, i) => {
       const p = S.chau[i];
       if (!p) {
         const k = 'mua' + i;
-        if (e.k !== k) { e.k = k; e.b.className = 'chau mua'; e.svg.innerHTML = V.tach(1); e.them.innerHTML = `<div class="the">Thêm chậu<br>${so(L.giaChau(S))} xu</div>`; e.b.removeAttribute('aria-label'); }
+        if (e.k !== k) { e.k = k; e.b.className = 'chau mua'; e.svg.innerHTML = V.tach(1); e.them.innerHTML = `<div class="the">Thêm chậu<br><b>${so(L.giaChau(S))} xu</b></div>`; e.b.removeAttribute('aria-label'); }
         return;
       }
       const f = L.pha(p, now), k = p.c + '|' + f + '|' + p.cap + '|' + p.sau;
       if (e.k !== k) {
         e.k = k; e.b.className = 'chau' + (f === 3 ? ' chin' : '');
-        e.svg.innerHTML = V.tach(p.cap) + (p.c ? `<g class="la">${V.cay(p.c, f)}</g>` : '');
+        e.svg.innerHTML = V.tach(p.cap) + (p.c ? V.cay(p.c, f) : '');
         e.them.innerHTML = (p.c && f < 3 ? '<div class="gio"><i></i><b></b></div>' : '') + (p.sau ? `<div class="sau">${hinh(V.hinhSau[p.sau])}</div>` : '');
         e.b.setAttribute('aria-label', `Chậu ${i + 1}: ` + (p.c ? L.CAY[p.c].ten + (f === 3 ? ', chín rồi' : ', đang lớn') + (p.sau ? ', có ' + L.SAU[p.sau].toLowerCase() : '') : 'trống'));
       }
@@ -86,19 +85,19 @@
       + (tiep ? `<button disabled>${hinh(tiep.id)}${tiep.ten}<small>cấp ${tiep.lv}</small></button>` : ''));
   }
   function veKhach() {
-    ghi('khach', S.don.map((d, i) => d.cho ? '<article class="bong cho">Khách mới đang bay tới</article>'
-      : `<article class="bong"><div class="dau2" title="${L.KHACH[d.k]}">${V.mat(d.k)}</div><div class="can">${Object.entries(d.can).map(([k, n]) => `<span class="${L.co(S, k) >= n ? 'du' : ''}" title="${L.vat(k).ten}" data-v="${k}">${hinh(k)}${Math.min(L.co(S, k), n)}/${n}</span>`).join('')}</div><div class="nut"><button class="giao ${L.duDon(S, d) ? 'du' : ''}" data-g="${i}">Giao +${so(d.xu)}${hinh('xu')}${d.bon ? hinh('bon') : ''}</button><button data-b="${i}" aria-label="Bỏ đơn của ${L.KHACH[d.k]}">Bỏ</button></div></article>`).join(''));
+    ghi('khach', S.don.map((d, i) => d.cho ? '<article class="phieu cho">Đang chờ đơn mới</article>'
+      : `<article class="phieu"><h3>${L.KHACH[d.k]}</h3><div class="can">${Object.entries(d.can).map(([k, n]) => `<span class="${L.co(S, k) >= n ? 'du' : ''}" data-v="${k}">${hinh(k)}<i>${L.vat(k).ten}</i>${Math.min(L.co(S, k), n)}/${n}</span>`).join('')}</div><div class="nut"><button class="giao ${L.duDon(S, d) ? 'du' : ''}" data-g="${i}">Giao +${so(d.xu)}${hinh('xu')}${d.bon ? hinh('bon') : ''}</button><button data-b="${i}" aria-label="Bỏ đơn của ${L.KHACH[d.k]}">Bỏ</button></div></article>`).join(''));
   }
   function veDau(now) {
     const can = L.xpCan(S.lv), v = L.vung(S.lv), m = L.nhiemVu(S);
     ghi('lv', 'Cấp ' + S.lv); $('xp').style.width = S.xp / can * 100 + '%'; ghi('xpSo', so(S.xp) + '/' + so(can));
-    ghi('xu', hinh('xu') + so(S.xu)); ghi('bon', hinh('bon') + so(S.bon)); ghi('vung', 'Đang bay qua ' + L.VUNG[v]); $('troi').dataset.v = v;
+    ghi('xu', hinh('xu') + so(S.xu)); ghi('bon', hinh('bon') + so(S.bon)); ghi('vung', L.VUNG[v]); if ($('troi').dataset.v !== String(v)) { $('troi').dataset.v = v; $('troi').style.backgroundImage = `url(anh/troi-${v}.webp)`; }
     $('nv').className = m.xong ? 'xong' : '';
-    ghi('nv', `<span>${m.ten}</span><em>${m.xong ? 'Nhận ' + so(m.xu) + ' xu' : so(m.v) + '/' + so(m.n)}</em>`);
+    ghi('nv', `<small>Việc cần làm</small><b>${m.ten}<em>${m.xong ? 'Nhận ' + so(m.xu) + ' xu' : so(m.v) + '/' + so(m.n)}</em></b>`);
     $('bXuong').classList.toggle('moi', Object.values(S.may).some(q => q.some(j => j.t1 <= now)));
   }
   function ve() { const now = Date.now(); veVuon(now); veKhach(); veHat(); veDau(now); if (hopMo) hopMo(now); }
-  function xong() { luu(); ve(); }
+  function xong() { luu(); ve(); V.taiTruoc(L.moCay(S).map(c => c.id)); }
 
   $('hat').onclick = e => {
     const b = e.target.closest('[data-c]'); if (!b) return; chon = b.dataset.c; A.keu('nut');
@@ -110,7 +109,7 @@
     if (g) {
       const i = +g.dataset.g, r = L.giao(S, i, now);
       if (!r) return loi('Còn thiếu ' + Object.entries(S.don[i].can).filter(([k, n]) => L.co(S, k) < n).map(([k, n]) => n - L.co(S, k) + ' ' + L.vat(k).ten.toLowerCase()).join(', '));
-      bay(g, `+${so(r.d.xu)}${hinh('xu')}`); A.keu('xu'); bao(L.KHACH[r.d.k] + ' cảm ơn bạn!'); len(r.len); xong();
+      bay(g, `+${so(r.d.xu)}${hinh('xu')}`); A.keu('xu'); bao(L.KHACH[r.d.k] + ' đã nhận hàng'); len(r.len); xong();
     } else if (b) { L.tuChoi(S, +b.dataset.b, now); xong(); }
     else if (v) { const c = L.vat(v.dataset.v); bao(c.may ? c.ten + ': làm ở ' + L.MAY[c.may].ten.toLowerCase() : 'Đã chọn hạt ' + c.ten.toLowerCase()); if (!c.may) { chon = c.id; veHat(); } }
   };
@@ -154,7 +153,7 @@
     A.keu('len');
     if (!cay.length && !mon.length && !vungMoi) return bao('Lên cấp ' + lv + '! Thưởng xu và phân bón');
     if (cay.length) chon = cay[0].id;
-    const h = () => mo('Lên cấp ' + lv, `<div class="mung">${vungMoi ? `<h3>Cá voi bay tới ${L.VUNG[L.vung(lv)]}</h3>` : ''}<p>Vừa mở khóa:</p><div class="luoi">${cay.concat(mon).map(c => `<div class="o">${hinh(c.id)}${c.ten}<small>${c.may ? L.MAY[c.may].ten : 'Hạt giống mới'}</small></div>`).join('')}</div><button class="nutc" data-dong>Làm vườn tiếp</button></div>`);
+    const h = () => mo('Lên cấp ' + lv, `<div class="mung">${vungMoi ? `<h3>Trời đã sang: ${L.VUNG[L.vung(lv)].toLowerCase()}</h3>` : ''}<p>Vừa mở khóa:</p><div class="luoi">${cay.concat(mon).map(c => `<div class="o">${hinh(c.id)}${c.ten}<small>${c.may ? L.MAY[c.may].ten : 'Hạt giống mới'}</small></div>`).join('')}</div><button class="nutc" data-dong>Làm vườn tiếp</button></div>`);
     if ($('hop').hidden) h(); else hangMung.push(h);
   }
   function hopXuong(now) {
@@ -162,14 +161,14 @@
       if (S.lv < m.lv) return `<h3>${m.ten}</h3><p>Mở ở cấp ${m.lv}.</p>`;
       const q = S.may[k];
       return `<h3>${m.ten}</h3><div class="hangcho">${q.map(j => `<span>${hinh(j.m)}${j.t1 <= now ? 'Xong' : dongho(j.t1 - now)}</span>`).join('') || '<p>Đang trống. Xếp được 3 món, làm lần lượt.</p>'}${q.some(j => j.t1 <= now) ? `<button class="nutc" data-lay="${k}">Lấy món</button>` : ''}</div>`
-        + Object.values(L.MON).filter(x => x.may === k && x.lv <= S.lv + 3).map(x => `<div class="dong">${hinh(x.id)}<div>${x.ten} <small style="display:inline">kho có ${L.co(S, x.id)}</small><div class="can">${Object.entries(x.can).map(([c, n]) => `<span class="${L.co(S, c) >= n ? 'du' : ''}" title="${L.CAY[c].ten}">${hinh(c)}${L.co(S, c)}/${n}</span>`).join('')}</div></div><button class="nutc" data-lam="${x.id}" ${x.lv > S.lv || q.length > 2 || Object.keys(x.can).some(c => L.co(S, c) < x.can[c]) ? 'disabled' : ''}>${x.lv > S.lv ? 'Cấp ' + x.lv : 'Làm'}</button></div>`).join('');
+        + Object.values(L.MON).filter(x => x.may === k && x.lv <= S.lv + 3).map(x => `<div class="dong">${hinh(x.id)}<div>${x.ten} <small style="display:inline">kho có ${L.co(S, x.id)}</small><div class="can">${Object.entries(x.can).map(([c, n]) => `<span class="${L.co(S, c) >= n ? 'du' : ''}" >${hinh(c)}<i>${L.CAY[c].ten}</i>${L.co(S, c)}/${n}</span>`).join('')}</div></div><button class="nutc" data-lam="${x.id}" ${x.lv > S.lv || q.length > 2 || Object.keys(x.can).some(c => L.co(S, c) < x.can[c]) ? 'disabled' : ''}>${x.lv > S.lv ? 'Cấp ' + x.lv : 'Làm'}</button></div>`).join('');
     }).join('');
   }
   const hopKho = () => Object.keys(S.kho).filter(k => S.kho[k] > 0).map(L.vat).sort((a, b) => b.ban - a.ban).map(c => `<div class="dong">${hinh(c.id)}<div>${c.ten} × ${so(S.kho[c.id])}<small>${c.ban} xu mỗi ${c.may ? 'món' : 'cái'}</small></div><button class="nutc phu" data-ban="${c.id}" data-n="1">Bán 1</button><button class="nutc" data-ban="${c.id}" data-n="999999">Bán hết</button></div>`).join('') || '<p>Kho đang trống. Thu hoạch cây chín để có hàng giao cho khách.</p>';
   function hopSo() {
-    const sao = n => `<div class="ss">${[1, 2, 3].map(i => hinh('sao', i <= L.sao(n) ? '' : 'mo')).join('')}</div>`;
+    const sao = n => `<div class="vach" role="img" aria-label="Bậc ${L.sao(n)} trên 3">${[1, 2, 3].map(i => `<i class="${i <= L.sao(n) ? 'co' : ''}"></i>`).join('')}</div>`;
     const oCay = c => { const n = S.dem.thu[c.id] || 0, k = c.lv > S.lv; return `<div class="o ${k ? 'khoa' : ''}">${hinh(c.id)}${c.ten}${k ? `<small>Mở ở cấp ${c.lv}</small>` : `${sao(n)}<small>Đã thu ${so(n)}</small>`}</div>`; };
-    return '<p>Thu 10, 60 rồi 200 cái mỗi loại để đủ ba sao.</p>' + ['hoa', 'rau', 'củ', 'quả'].map(l => `<h3>${l[0].toUpperCase() + l.slice(1)}</h3><div class="luoi">${Object.values(L.CAY).filter(c => c.loai === l).map(oCay).join('')}</div>`).join('')
+    return '<p>Thu 10, 60 rồi 200 cái mỗi loại để đầy ba vạch.</p>' + ['hoa', 'rau', 'củ', 'quả'].map(l => `<h3>${l[0].toUpperCase() + l.slice(1)}</h3><div class="luoi">${Object.values(L.CAY).filter(c => c.loai === l).map(oCay).join('')}</div>`).join('')
       + `<h3>Bọ đã bắt</h3><div class="luoi">${Object.entries(L.SAU).map(([k, t]) => { const n = S.dem.loaisau[k] || 0; return `<div class="o ${n ? '' : 'khoa'}">${hinh(V.hinhSau[k])}${t}<small>${n ? so(n) + ' con' : 'Chưa gặp'}</small></div>`; }).join('')}</div>`;
   }
   const hopCai = () => `<h3>Âm thanh</h3><div class="hangcho"><button class="nutc phu" data-am="tieng">Tiếng động: ${A.tt.tieng ? 'bật' : 'tắt'}</button><button class="nutc phu" data-am="nhac">Nhạc nền: ${A.tt.nhac ? 'bật' : 'tắt'}</button></div>

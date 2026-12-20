@@ -1,117 +1,13 @@
-// Toàn bộ hình vẽ bằng SVG. Hình vật phẩm nằm gọn trong khung -20..20.
+// Hình trong game là ảnh dựng sẵn từ mô hình 3D, nằm ở anh/. Muốn sửa hình: xem xuong-ve/mau.js rồi chạy xuong-ve/xuat.mjs.
 (function () {
-  const C = (x, y, r, f, o = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
-  const E = (x, y, a, b, f, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${r ? `transform="rotate(${r} ${x} ${y})"` : ''}/>`;
-  const P = (d, f, o = '') => `<path d="${d}" fill="${f}" ${o}/>`;
-  const N = (d, s, w = 2) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const vong = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, i * 360 / n)).join('');
-  const canh = (n, r, a, b, f, lech = 0) => vong(n, (i, g) => `<ellipse cx="0" cy="${-r}" rx="${a}" ry="${b}" fill="${f}" transform="rotate(${g + lech})"/>`);
-  const X1 = '#4fae4a', X2 = '#2f8a43', X3 = '#8fd05a';
-  const la = (x, y, r, f = X1, k = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${P('M0 0C-9-5-9-16 0-22C9-16 9-5 0 0Z', f)}${N('M0-2V-15', '#ffffff55', 1.2)}</g>`;
-  const bong = (x, y, a = 3, b = 5, r = 25) => E(x, y, a, b, '#ffffff77', r);
-  const chum = (ds, r, f, f2) => ds.map(([x, y]) => C(x, y, r, f) + C(x - r * .3, y - r * .3, r * .35, f2)).join('');
-  const SAO = 'M0-18L5.5-6.5L18-5L9 4L11.5 17L0 10.5L-11.5 17L-9 4L-18-5L-5.5-6.5Z';
-
-  const H = {
-    dau: P('M0 18C-17 9-19-6-11-11Q0-15 11-11C19-6 17 9 0 18Z', '#ef3b4f') + [[-8, -3], [0, -5], [8, -3], [-5, 4], [4, 4], [0, 11]].map(a => E(a[0], a[1], 1.1, 1.8, '#ffe08a')).join('') + P('M0-9L-12-9L-6-13L-7-19L0-14L7-19L6-13L12-9Z', X1),
-    carot: N('M0-9L-7-19M0-9V-20M0-9L7-19', X1, 4) + P('M-9-7Q0-14 9-7Q7 9 0 20Q-7 9-9-7Z', '#ff8a2b') + N('M-6-1H-1M2 5H5M-4 9H-1', '#d9651a', 1.6),
-    huongduong: canh(14, 13, 3.6, 7, '#ffc21f') + canh(14, 11, 3, 6, '#ffdc52', 13) + C(0, 0, 8.5, '#7a4a21') + C(0, 0, 5, '#5c3414'),
-    cachua: C(0, 2, 16, '#f2452f') + bong(-7, -3) + P('M0-10L-10-8L-5-13L-6-18L0-14L6-18L5-13L10-8Z', X2),
-    vietquat: [[-8, 5], [8, 5], [0, -7]].map(([x, y]) => C(x, y, 10, '#4a62c9') + C(x, y - 2, 4, '#2d3f93') + C(x - 5, y - 4, 2, '#b9c8ff')).join(''),
-    ly: vong(3, (i, g) => `<g transform="rotate(${g + 60})">${P('M0 0C-9-6-7-15 0-20C7-15 9-6 0 0Z', '#ffc1da')}</g>`) + vong(3, (i, g) => `<g transform="rotate(${g})">${P('M0 0C-10-6-8-15 0-20C8-15 10-6 0 0Z', '#fff0f6')}${N('M0-3V-14', '#ff7fb0', 1.8)}</g>`) + vong(5, (i, g) => `<g transform="rotate(${g + 20})">${N('M0 0V-8', '#b9d66a', 1.2)}${E(0, -9, 2.2, 1.3, '#c8591b')}</g>`),
-    bapcai: C(0, 1, 18, '#5fb04e') + E(-8, 3, 10, 14, '#86cc62', 15) + E(8, 3, 10, 14, '#79c25a', -15) + C(0, 2, 11, '#b5e386') + N('M0 12V-5M0 5L-6-1M0 2L6-4', '#eaf8cf', 1.6),
-    mamxoi: chum([[-9, -5], [0, -7], [9, -5], [-10, 2], [-3, 1], [5, 1], [11, 2], [-6, 8], [2, 9], [8, 8], [-1, 15]], 5.2, '#d42d6d', '#ff9cc0') + P('M0-9L-10-11L-4-14L0-20L4-14L10-11Z', X1),
-    hong: C(0, 0, 17, '#d7263f') + canh(5, 10, 8, 7, '#ea4358') + C(0, 0, 11, '#c81f39') + N('M-7 1A7 7 0 0 1 7 0A5 5 0 0 1-3 2A3 3 0 0 1 3 0', '#ff8a98', 2),
-    ngo: P('M-8 14C-13-4-6-19 0-20C6-19 13-4 8 14Z', '#ffd02e') + [-12, -7, -2, 3, 8].map(y => [-4.5, 0, 4.5].map(x => C(x, y, 1.9, '#f2a916')).join('')).join('') + P('M0 20C-15 14-16 2-13-5C-9 4-3 8 0 20ZM0 20C15 14 16 2 13-5C9 4 3 8 0 20Z', X1),
-    oaihuong: [-9, 0, 9].map(x => N(`M${x * .4} 20L${x} -4`, X1, 1.8) + [-14, -9, -4, 1].map(y => E(x - 2.4, y + Math.abs(x) * .4, 2.8, 2.4, '#9a6fdc', 25) + E(x + 2.4, y + Math.abs(x) * .4, 2.8, 2.4, '#b690f0', -25)).join('')).join(''),
-    catim: P('M0-10C9-9 9 0 12 6C15 15 7 20 0 20C-7 20-15 15-12 6C-9 0-9-9 0-10Z', '#6b3a9c') + bong(-6, 7, 2.4, 6, 15) + P('M-9-6L-5-12L-1-19H2L5-12L9-6L3-8L0-3L-3-8Z', X2),
-    duahau: C(0, 0, 18, '#3f9d4b') + N('M-11-13Q-16 0-11 13M-4-17Q-7 0-4 17M4-17Q7 0 4 17M11-13Q16 0 11 13', '#1f6b35', 3) + bong(-7, -8, 2.5, 4),
-    tulip: P('M-13-10Q-8-6-6-14Q-3-7 0-18Q3-7 6-14Q8-6 13-10C16 8 8 16 0 16C-8 16-16 8-13-10Z', '#ff5f8f') + P('M0-18Q7-2 0 16Q-7-2 0-18Z', '#ff8fb2'),
-    bido: E(-9, 3, 9, 13, '#ec7a1c') + E(9, 3, 9, 13, '#ec7a1c') + E(0, 3, 9, 14, '#ff9838') + N('M0-10Q0-16 5-18', X2, 4) + bong(-10, -3, 2, 4),
-    ot: P('M-10-9C-12 6-2 17 14 17C6 10 4 2 3-9Z', '#e8322c') + N('M-6-3Q-5 6 2 11', '#ff9a8c', 2) + P('M-12-7Q-4-15 5-7Q-3-10-12-7Z', X2) + N('M-4-11Q-5-17 0-19', X2, 3),
-    cuc: canh(12, 12, 3.6, 7, '#ffffff') + canh(12, 10, 2.4, 5, '#e3e9fa', 15) + C(0, 0, 6.5, '#ffc933') + C(-1.5, -1.5, 2.5, '#ffe38a'),
-    chanh: P('M-19 4C-16-13 8-17 17-6Q20-5 18 0C14 15-8 18-16 8Q-20 8-19 4Z', '#ffdf3d') + bong(-5, -4, 3, 6, 60) + la(6, -9, 50, X1, .6),
-    nho: N('M0-12V-20', '#7b5a36', 3) + chum([[-9, -7], [0, -8], [9, -7], [-5, 0], [5, 0], [0, 7], [-9, 2], [9, 2], [0, 14]], 5.8, '#7c3fa8', '#cfa4ec') + la(0, -12, 65, X1, .6),
-    camtu: [[0, 0], [-9, -6], [0, -11], [9, -6], [-11, 4], [11, 4], [-5, 10], [5, 10]].map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(.48)">${canh(4, 6, 6, 6, ['#7fa7f5', '#a5c0ff', '#b7a0f2'][i % 3], i * 20)}${C(0, 0, 2.5, '#fff6c9')}</g>`).join(''),
-    khoai: E(-1, 1, 18, 13, '#c8965a', -15) + bong(-8, -3, 2.5, 5, 60) + [[2, 4], [8, -3], [-6, 8], [-1, -5]].map(a => E(a[0], a[1], 2, 1.2, '#946436')).join(''),
-    dao: C(0, 2, 16, '#ff9f80') + P('M0-14C14-14 20 2 10 14Q4 19 0 18Q8 2 0-14Z', '#ff7d75') + la(0, -12, 60, X1, .75) + bong(-8, -3),
-    thanhlong: E(0, 2, 14, 17, '#e8347f') + P('M-13 4Q-20-2-18-9Q-12-6-9-1ZM13 4Q20-2 18-9Q12-6 9-1ZM-6-10Q-9-17-5-20Q-1-16 0-11Q2-18 6-20Q9-15 6-9ZM-4 10Q-9 4-7-1Q0 3 1 9Z', '#8ed357') + bong(6, 3, 2, 4),
-    sen: [-62, 62, -36, 36].map((g, i) => `<g transform="translate(0 13) rotate(${g})">${P('M0 0C-10-8-8-19 0-25C8-19 10-8 0 0Z', i < 2 ? '#ff9cc4' : '#ffb7d5')}</g>`).join('') + `<g transform="translate(0 13)">${P('M0 0C-10-8-8-22 0-30C8-22 10-8 0 0Z', '#ffdbe9')}</g>` + E(0, 14, 9, 3.5, '#ffd24a'),
-    dua: [-40, 40, -20, 20, 0].map(g => `<g transform="translate(0 -4) rotate(${g})">${P('M-4 0Q-3-11 0-16Q3-11 4 0Z', g % 40 ? X1 : X2)}</g>`).join('') + E(0, 7, 11, 13, '#f7b52c') + N('M-8 1L6 17M-4-3L9 11M8 1L-6 17M4-3L-9 11', '#cf8412', 1.6),
-    hoatrang: C(0, 0, 19, '#cfd8ff55') + canh(8, 11, 5, 8, '#aebcff') + canh(8, 8, 3.6, 6, '#e6ebff', 22) + P('M3-6A6.5 6.5 0 1 0 6 4A5.5 5.5 0 0 1 3-6Z', '#ffe9a0'),
-    quasao: C(0, 0, 20, '#fff2a855') + P(SAO, '#ffcb2e', 'stroke="#ffcb2e" stroke-width="3" stroke-linejoin="round"') + C(-4, 0, 1.6, '#6b4312') + C(4, 0, 1.6, '#6b4312') + N('M-3 4Q0 7 3 4', '#6b4312', 1.4),
-    keomay: N('M0 6V20', '#ffffff', 3.5) + C(-8, 0, 9, '#ffb9dc') + C(8, 0, 9, '#b9d8ff') + C(0, -8, 10, '#e3c4ff') + C(0, 3, 9, '#ffd6ea') + bong(-3, -11, 2.5, 4, 50),
-    xu: C(0, 0, 18, '#e79a12') + C(0, -1, 15.5, '#ffd03f') + P('M-9 2Q-6 8 2 7Q9 6 9-1Q9-4 12-7Q6-7 6-3Q0-7-5-4Q-9-2-9 2Z', '#e79a12') + C(-4, 0, 1.4, '#ffffff'),
-    bon: P('M-13-10H13L15 15Q0 20-15 15Z', '#b98352') + P('M-11-16H11L13-9H-13Z', '#946236') + `<g transform="translate(0 4)">${la(0, 8, -28, X3, .75)}${la(0, 8, 28, X1, .75)}</g>`,
-    nang: P('M0-19L15-3H7V8H-7V-3H-15Z', '#ff6a4d') + P('M-7 11H7V17H-7Z', '#ff6a4d'),
-    sao: P(SAO, '#ffc52e'),
-    sauxanh: N('M-14 8Q-9-5-4 6Q1 12 6 2', '#4f9d2c', 13) + N('M-14 8Q-9-5-4 6Q1 12 6 2', '#9bdc4a', 10) + C(9, -4, 8.5, '#b4ea62') + C(7, -5, 1.6, '#23351a') + C(13, -5, 1.6, '#23351a') + N('M8-1Q10 1 12-1M6-11L4-17M12-11L15-17', '#23351a', 1.5),
-    borua: C(0, -9, 8, '#2c2a33') + C(0, 3, 14, '#f0432f') + N('M0-11V17', '#2c2a33', 2) + [[-7, -1], [7, -1], [-6, 8], [6, 8]].map(a => C(a[0], a[1], 2.6, '#2c2a33')).join('') + C(-3, -12, 1.8, '#ffffff') + C(3, -12, 1.8, '#ffffff'),
-    ocsen: P('M-17 15Q-18 2-13-4Q-7-3-9 6H13Q18 10 18 15Z', '#f3c995') + N('M-14-3L-17-11M-11-3L-9-11', '#f3c995', 2) + C(4, 1, 12, '#c0724a') + N('M4 1A3 3 0 0 1 10 1A6 6 0 0 1-3 1A9 9 0 0 1 4-8', '#f1b182', 2.4) + C(-13, 3, 1.5, '#4a3320'),
-    buom: E(-9, -6, 9, 10, '#ff9a3d', -25) + E(9, -6, 9, 10, '#ff9a3d', 25) + E(-7, 8, 6, 8, '#ffc766', 20) + E(7, 8, 6, 8, '#ffc766', -20) + C(-9, -6, 3.5, '#fff3d6') + C(9, -6, 3.5, '#fff3d6') + E(0, 1, 2.6, 12, '#5a3a2a') + N('M0-10Q-2-17-6-18M0-10Q2-17 6-18', '#5a3a2a', 1.5),
-    ong: E(-5, -11, 6, 8, '#d9f1ff', -25) + E(5, -11, 6, 8, '#d9f1ff', 25) + E(0, 3, 15, 11, '#ffc933') + P('M-4-8H1V14H-4ZM6-7L10-5V11L6 13Z', '#4a3320') + C(-10, 1, 1.8, '#4a3320') + N('M-12 5Q-10 8-8 6', '#4a3320', 1.4),
-  };
-  const hinhSau = { xanh: 'sauxanh', rua: 'borua', sen: 'ocsen', buom: 'buom', ong: 'ong' };
-
-  const nho = (id, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${H[id]}</g>`;
-  for (const m of Object.values(L.MON)) {
-    const c = Object.keys(m.can);
-    H[m.id] = m.may === 'ep' ? N('M4-12L9-20', '#7fb4d8', 3) + P('M-12-12H12L9 18H-9Z', '#cfe6f2') + P('M-10.5-5H10.5L8.5 16H-8.5Z', m.mau) + E(-5, 5, 1.6, 6, '#ffffff77', 5) + nho(c[0], -11, -10, .4)
-      : m.may === 'lo' ? E(0, 15, 19, 4, '#cfdde6') + P('M-15 0H15V14H-15Z', '#f2c587') + P('M-15 5H15V9H-15Z', m.mau) + P('M-16 1Q-17-7-8-7H8Q17-7 16 1Q12 6 8 1Q4 6 0 1Q-4 6-8 1Q-12 6-16 1Z', m.mau) + P('M-12-4Q0-9 12-4', '#ffffff55') + nho(c[0], 0, -11, .42)
-        : nho(c[1], -8, -5, .42) + nho(c[0], 8, -5, .5) + nho(c[0], 0, -10, .5) + P('M-13 0Q0 6 13 0L4 20H-4Z', m.mau) + P('M-13 0Q-4 5 0 20H-4Z', '#ffffff55') + N('M-5 10Q0 13 5 10', '#ffffff', 2.5);
-  }
-
-  const khoHinh = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(H).map(([k, v]) => `<symbol id="h-${k}" viewBox="-21 -21 42 42">${v}</symbol>`).join('')}</svg>`;
-  const hinh = (id, lop = '') => `<svg class="h ${lop}" viewBox="0 0 42 42" aria-hidden="true"><use href="#h-${id}" width="42" height="42"/></svg>`;
-  const dat = (id, x, y, k) => `<use href="#h-${id}" x="${x - 21 * k}" y="${y - 21 * k}" width="${42 * k}" height="${42 * k}"/>`;
-
-  const TACH = [null, ['#d9794a', '#b85c33'], ['#7fd1bd', '#55ab98'], ['#5b8fe0', '#3f6dba'], ['#ff93b5', '#e0668f'], ['#ffcf45', '#dd9b17']];
-  const HOAVAN = [null, '', N('M25 105Q32 99 39 105T53 105T67 105', '#eafff8', 3),
-    [[32, 101], [46, 107], [60, 101], [38, 116], [54, 118]].map(p => C(p[0], p[1], 3.2, '#ffffff')).join(''),
-    N('M33 99L36 120M48 100V122M62 99L59 120', '#ffffff', 5), `<g transform="translate(48 110) scale(.6)">${P(SAO, '#ffffff')}</g>`];
-  function tach(cap) {
-    const [a, b] = TACH[cap];
-    return N('M76 98Q93 93 88 106Q84 116 70 114', b, 6) + E(50, 127, 30, 5, '#00000022') + P('M20 90H80Q79 125 60 126H40Q21 125 20 90Z', a) + P('M66 91H80Q79 125 60 126H52Q66 118 66 91Z', b, 'opacity=".55"') + HOAVAN[cap] + E(50, 90, 31, 7.5, b) + E(50, 90, 27, 5.5, '#6b4327');
-  }
-
-  // Cây trong chậu, pha 0 mầm .. 3 chín
-  function cay(id, f) {
-    const k = L.CAY[id].kieu, o = [.3, .5, .48, 1][f], co = f >= 2;
-    if (f === 0) return N('M50 90V78', X1, 3) + la(50, 80, -55, X3, .7) + la(50, 80, 55, X1, .7);
-    if (k === 'hoa') {
-      const b = f === 1 ? [[50, 58], [38, 68], [62, 70]] : [[50, 30], [25, 50], [75, 48]];
-      return b.map(([x, y]) => N(`M50 90Q${50 + (x - 50) * .4} ${y + 25} ${x} ${y}`, X2, 3)).join('') + la(46, 84, -50) + la(54, 84, 50)
-        + (co ? la(44, 70, -60, X3) + la(56, 70, 60, X3) + b.map((a, i) => dat(id, a[0], a[1], (i ? .9 : 1.1) * o)).join('') : b.map(a => la(a[0], a[1] + 6, 0, X3, .6)).join(''));
-    }
-    if (k === 'cu') return [-50, -28, 0, 28, 50].map((g, i) => la(50, 88, g, i % 2 ? X1 : X3, [0, 1, 1.6, 2][f])).join('') + (co ? [[30, 82], [69, 82], [50, 78]].map(a => dat(id, a[0], a[1], .85 * o)).join('') : '');
-    if (k === 'dat') return [-75, -40, 40, 75].map((g, i) => la(50, 88, g, i % 2 ? X2 : X1, f === 1 ? 1 : 1.7)).join('') + (co ? dat(id, 50, f === 3 ? 58 : 74, f === 3 ? 1.5 : .65) : la(50, 88, 0, X3));
-    if (k === 'cao') return N(`M50 90V${f === 1 ? 60 : 24}`, X2, 5) + [[84, -60], [84, 60], ...(co ? [[64, -55], [64, 55], [44, -40], [44, 40]] : [])].map((a, i) => la(50, a[0], a[1], i % 2 ? X1 : X3, 1.25)).join('') + (co ? dat(id, 32, 52, .95 * o) + dat(id, 68, 52, .95 * o) + dat(id, 50, 26, 1.05 * o) : '');
-    if (k === 'gian') return N('M24 90V24M76 90V24M20 34H80M20 60H80', '#a8744a', 4) + [[30, 88, -10], [70, 88, 10], [40, 78, 30], [60, 78, -30], ...(co ? [[28, 52, -40], [48, 44, 10], [70, 50, 45], [35, 34, -20], [64, 34, 25]] : [])].map((a, i) => la(a[0], a[1], a[2], i % 2 ? X1 : X2, 1.05)).join('') + (co ? [[32, 52], [68, 52], [50, 70]].map(a => dat(id, a[0], a[1], .95 * o)).join('') : '');
-    const bui = f === 1 ? [[50, 74, 15], [38, 80, 10], [62, 80, 10]] : [[50, 42, 22], [30, 58, 19], [70, 58, 19], [50, 66, 22]];
-    return N('M50 92V70', '#8a5a36', 5) + bui.map((b, i) => C(b[0], b[1], b[2], i % 2 ? X1 : X2)).join('') + bui.map(b => C(b[0] - 4, b[1] - 5, b[2] * .55, '#8fd05a66')).join('') + (co ? [[50, 33], [28, 52], [72, 52], [40, 68], [62, 72]].map(a => dat(id, a[0], a[1], .74 * o)).join('') : '');
-  }
-
-  // Mặt khách
-  function mat(k) {
-    const [a, b] = { cao: ['#f58a3c', '#fff1e0'], tho: ['#f7eef2', '#ffd3e0'], meo: ['#a9a3b5', '#f3eff8'], gau: ['#a66b43', '#f0d0a8'], ech: ['#7cc653', '#dcf4b8'], cut: ['#3d4f78', '#ffffff'] }[k];
-    const tai = {
-      cao: P('M9 26L10 4L27 16ZM51 26L50 4L33 16Z', a) + P('M13 18L14 10L21 15ZM47 18L46 10L39 15Z', '#5a3323'),
-      tho: E(21, 10, 6, 16, a, -8) + E(39, 10, 6, 16, a, 8) + E(21, 11, 3, 11, b, -8) + E(39, 11, 3, 11, b, 8),
-      meo: P('M9 28L11 7L28 18ZM51 28L49 7L32 18Z', a), gau: C(13, 16, 8, a) + C(47, 16, 8, a) + C(13, 16, 4, b) + C(47, 16, 4, b),
-      ech: C(17, 17, 9, a) + C(43, 17, 9, a) + C(17, 16, 5.5, '#ffffff') + C(43, 16, 5.5, '#ffffff'), cut: '',
-    }[k];
-    const my = k === 'ech' ? 16 : 33, mx = k === 'ech' ? 13 : 9;
-    return `<svg viewBox="0 -6 60 66" aria-hidden="true">${tai}${E(30, 36, 23, 21, a)}${k === 'cut' ? E(22, 38, 11, 14, b) + E(38, 38, 11, 14, b) : E(30, 45, 13, 9, b)}${k === 'meo' ? N('M30 17V23M24 18L25 23M36 18L35 23', '#7a7488', 2.4) : ''}${C(30 - mx, my, 2.8, '#2b2430')}${C(30 + mx, my, 2.8, '#2b2430')}${k === 'cut' ? P('M25 40H35L30 46Z', '#ffab2e') : k === 'ech' ? '' : E(30, 41, 3, 2, '#4a2f2a')}${N('M25 48Q30 52 35 48', '#4a2f2a', 1.8)}${C(14, 42, 3.5, '#ff7a8a66')}${C(46, 42, 3.5, '#ff7a8a66')}</svg>`;
-  }
-
-  const caVoi = `<svg id="caVoi" viewBox="0 0 1000 300" aria-hidden="true">
-    ${P('M60 70Q10 60 2 8Q52 2 84 40Q100-2 152-2Q156 56 104 84Z', '#2c6fa6')}
-    ${P('M66 60Q110 80 170 60L880 30Q985 60 990 140Q988 236 840 268Q600 310 380 262Q130 210 66 60Z', '#3b86c4')}
-    ${P('M985 165Q972 238 840 268Q600 310 380 262Q290 242 222 208Q470 250 700 214Q880 190 985 165Z', '#e7f3fa')}
-    ${N('M420 244Q600 262 800 226M470 264Q640 278 820 248', '#b5d3e6', 5)}
-    <g class="vay">${P('M560 205Q520 290 430 296Q440 230 490 196Z', '#2c6fa6')}</g>
-    ${C(868, 138, 15, '#17324a')}${C(873, 132, 5, '#ffffff')}${E(838, 172, 20, 10, '#ff8fa3aa')}${N('M985 165Q930 182 896 166', '#17324a', 5)}
-    ${[[200, 110, 9], [240, 138, 6], [180, 140, 5], [640, 120, 8], [680, 142, 5], [760, 90, 6]].map(a => C(a[0], a[1], a[2], '#6bb0e0')).join('')}</svg>`;
-  const may = (w, giay, tre) => `<svg class="may" style="width:${w}px;animation-duration:${giay}s;animation-delay:-${tre}s" viewBox="0 0 200 90" aria-hidden="true">${P('M30 82A26 26 0 0 1 34 32A38 38 0 0 1 104 22A30 30 0 0 1 156 38A23 23 0 0 1 170 82Z', '#ffffff')}</svg>`;
-  window.V = { khoHinh, hinh, tach, cay, mat, caVoi, may, hinhSau };
+  const BO = { xanh: 'sauxanh', rua: 'borua', sen: 'ocsen', buom: 'buom', ong: 'ong' };
+  const anh = ten => `anh/${ten}.webp`;
+  const hinh = (id, lop = '') => `<img class="h ${lop}" src="${anh('vat-' + id)}" alt="" width="160" height="160" draggable="false">`;
+  const tach = cap => `<img src="${anh('chau-' + cap)}" alt="" draggable="false">`;
+  const tenCay = (id, f) => f ? `cay-${id}-${f}` : 'cay-mam';
+  const cay = (id, f) => `<img class="la" src="${anh(tenCay(id, f))}" alt="" draggable="false">`;
+  // Tải trước để cây không nháy khi sang giai đoạn mới
+  const giu = [], da = new Set();
+  function taiTruoc(ds) { for (const id of ds) for (const f of [0, 1, 2, 3]) { const t = tenCay(id, f); if (!da.has(t)) { da.add(t); const i = new Image(); i.src = anh(t); giu.push(i); } } }
+  window.V = { hinh, tach, cay, hinhSau: BO, taiTruoc };
 })();

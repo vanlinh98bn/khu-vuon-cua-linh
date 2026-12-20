@@ -28,9 +28,9 @@
   them('thanhlong', 'Thanh long', 15, 180, 20, 40, 21, 'quả', 'gian');
   them('sen', 'Hoa sen', 16, 190, 21, 43, 22, 'hoa', 'hoa');
   them('dua', 'Dứa', 17, 200, 22, 45, 23, 'quả', 'dat');
-  them('hoatrang', 'Hoa mặt trăng', 18, 220, 25, 52, 26, 'hoa', 'hoa');
-  them('quasao', 'Quả ngôi sao', 19, 240, 28, 58, 29, 'quả', 'bui');
-  them('keomay', 'Kẹo mây', 20, 260, 30, 64, 32, 'quả', 'cao');
+  them('hoatrang', 'Hoa quỳnh', 18, 220, 25, 52, 26, 'hoa', 'hoa');
+  them('quasao', 'Khế', 19, 240, 28, 58, 29, 'quả', 'bui');
+  them('keomay', 'Cherry', 20, 260, 30, 64, 32, 'quả', 'bui');
 
   const MAY = {
     ep: { ten: 'Quầy nước ép', lv: 3 }, lo: { ten: 'Lò bánh', lv: 5 }, hoa: { ten: 'Bàn cắm hoa', lv: 7 },
@@ -47,22 +47,22 @@
   mon('bbi', 'Bánh bí đỏ', 'lo', 9, 65, { bido: 2 }, 68, '#f08a2c');
   mon('bcr', 'Bánh cà rốt', 'lo', 7, 45, { carot: 4 }, 34, '#f59b4c');
   mon('bdao', 'Bánh đào', 'lo', 14, 75, { dao: 2, vietquat: 1 }, 118, '#ffab91');
-  mon('bmay', 'Bánh kẹo mây', 'lo', 20, 90, { keomay: 2, quasao: 1 }, 260, '#c9a7f5');
-  mon('bohd', 'Bó nắng vàng', 'hoa', 7, 45, { huongduong: 2, ly: 1 }, 44, '#ffcf33');
+  mon('bmay', 'Bánh cherry', 'lo', 20, 90, { keomay: 2, quasao: 1 }, 260, '#c9a7f5');
+  mon('bohd', 'Bó hướng dương', 'hoa', 7, 45, { huongduong: 2, ly: 1 }, 44, '#ffcf33');
   mon('bohong', 'Bó hồng oải hương', 'hoa', 8, 55, { hong: 2, oaihuong: 1 }, 70, '#e2425c');
   mon('botulip', 'Giỏ tulip', 'hoa', 10, 60, { tulip: 2, cachua: 1 }, 74, '#ff7aa8');
   mon('bocuc', 'Vòng cúc họa mi', 'hoa', 13, 65, { cuc: 2, camtu: 1 }, 114, '#7fb4f0');
-  mon('botrang', 'Bó đêm trăng', 'hoa', 18, 90, { hoatrang: 2, sen: 1 }, 205, '#a9b8ff');
+  mon('botrang', 'Bó quỳnh sen', 'hoa', 18, 90, { hoatrang: 2, sen: 1 }, 205, '#a9b8ff');
 
-  const CAP = [null, { ten: 'Tách đất nung' }, { ten: 'Tách men ngọc', gia: 60 }, { ten: 'Tách chấm bi', gia: 160 }, { ten: 'Tách kẹo sọc', gia: 380 }, { ten: 'Tách hoàng kim', gia: 850 }];
+  const CAP = [null, { ten: 'Chậu đất nung' }, { ten: 'Chậu men ngọc', gia: 60 }, { ten: 'Chậu sứ vẽ lam', gia: 160 }, { ten: 'Chậu đá cẩm thạch', gia: 380 }, { ten: 'Chậu đồng thau', gia: 850 }];
   const SAU = { xanh: 'Sâu xanh', rua: 'Bọ rùa', sen: 'Ốc sên', buom: 'Bươm bướm', ong: 'Ong mật' };
-  const KHACH = { cao: 'Cáo Mận', tho: 'Thỏ Bông', meo: 'Mèo Mướp', gau: 'Gấu Mật', ech: 'Ếch Cốm', cut: 'Cụt Kem' };
-  const VUNG = ['Vịnh Bình Minh', 'Eo Gió Xanh', 'Đồi Mây Đào', 'Biển Hoàng Hôn', 'Vùng Trời Sao'];
+  const KHACH = { cao: 'Tiệm hoa Mộc Lan', tho: 'Quán trà An Nhiên', meo: 'Tiệm bánh Lò Gạch', gau: 'Nhà hàng Sông Quê', ech: 'Chợ phiên Bến Đá', cut: 'Khách sạn Đỉnh Gió' };
+  const VUNG = ['Sớm trên đỉnh mây', 'Trưa trong', 'Chiều hồng', 'Hoàng hôn', 'Đêm trăng'];
   const MAXCHAU = 24;
 
   const NV = [
     ['Thu hoạch 6 quả dâu tây', 'thu.dau', 6, 15, 1], ['Thu hoạch 6 củ cà rốt', 'thu.carot', 6, 20, 1],
-    ['Giao 1 đơn cho khách khinh khí cầu', 'giao', 1, 25, 1], ['Bắt 3 con bọ trên cây', 'sau', 3, 25, 2],
+    ['Giao 1 đơn hàng', 'giao', 1, 25, 1], ['Bắt 3 con bọ trên cây', 'sau', 3, 25, 2],
     ['Trồng hướng dương, thu 6 bông', 'thu.huongduong', 6, 35, 1], ['Có 8 chậu cây', 'chau', 8, 50, 2],
     ['Thu 10 quả việt quất', 'thu.vietquat', 10, 60, 2], ['Làm 2 món ở xưởng', 'lam', 2, 70, 2],
     ['Nâng cấp 1 chậu', 'nang', 1, 80, 2], ['Thu 10 bông hoa ly', 'thu.ly', 10, 90, 2],
@@ -71,7 +71,7 @@
     ['Làm tổng cộng 15 món', 'lam', 15, 220, 3], ['Thu 16 quả dưa hấu', 'thu.duahau', 16, 250, 3],
     ['Giao tổng cộng 40 đơn', 'giao', 40, 320, 4], ['Nâng cấp tổng cộng 12 lần', 'nang', 12, 400, 4],
     ['Thu 20 chùm nho', 'thu.nho', 20, 450, 4], ['Có đủ 24 chậu cây', 'chau', 24, 800, 5],
-    ['Thu 20 hoa mặt trăng', 'thu.hoatrang', 20, 900, 5], ['Thu 20 kẹo mây', 'thu.keomay', 20, 1200, 8],
+    ['Thu 20 hoa quỳnh', 'thu.hoatrang', 20, 900, 5], ['Thu 20 quả cherry', 'thu.keomay', 20, 1200, 8],
   ];
 
   const rnd = n => Math.floor(Math.random() * n), boc = a => a[rnd(a.length)];
