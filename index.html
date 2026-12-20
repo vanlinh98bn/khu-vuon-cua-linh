@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Khu Vườn Của Linh</title>
-<meta name="claude:search" content="Game trồng cây tiếng Việt: vườn chậu trên kệ gỗ giữa núi và biển mây. Trồng 28 loại hoa, rau, củ, quả dựng hình 3D giống thật, bắt bọ, làm nước ép, bánh và bó hoa, giao đơn cho tiệm hoa, quán trà. Cấp dễ lên, tự lưu tiến độ trên trình duyệt. Game nông trại, game làm vườn.">
+<meta name="claude:search" content="Game trồng cây tiếng Việt: vườn chậu trên kệ gỗ giữa núi và biển mây. Trồng 44 loại lúa, hoa, rau, củ, quả dựng hình 3D giống thật, gặt bằng liềm, bắt bọ, làm nước ép, bánh và bó hoa, giao đơn cho tiệm hoa, quán trà. Cấp dễ lên, tự lưu tiến độ trên trình duyệt. Game nông trại, game làm vườn.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600&display=swap">
-<link rel="stylesheet" href="kieu.css?v=2">
+<link rel="stylesheet" href="kieu.css?v=4">
 </head>
 <body>
 <div id="troi" aria-hidden="true"></div>
 <header id="dau">
+  <div class="lv" id="lv"></div>
   <div class="ten"><h1>Khu Vườn Của Linh</h1><span id="vung"></span></div>
-  <div class="cap"><b id="lv"></b><div class="thanh"><i id="xp"></i></div><span id="xpSo"></span></div>
+  <div class="cap"><div class="thanh"><i id="xp"></i></div><span id="xpSo"></span></div>
   <div class="cua" id="xu"></div><div class="cua" id="bon"></div>
 </header>
 <div id="giua">
@@ -21,16 +22,16 @@
 </div>
 <footer id="chan">
   <div class="viec">
-    <button id="bThu">Thu hoạch hết</button><button id="bTrong">Trồng đầy</button>
-    <nav><button id="bXuong">Xưởng</button><button id="bKho">Kho</button><button id="bSo">Sổ cây</button><button id="bCai">Cài đặt</button></nav>
+    <button id="bThu" data-h="liem">Thu hết</button><button id="bTrong" data-h="lua">Gieo hết</button><button id="bXuong" data-h="bmay">Xưởng</button><button id="bKho" data-h="gio">Kho</button><button id="bSo" data-h="huongduong">Sổ cây</button><button id="bCai" data-h="banhrang">Cài đặt</button>
   </div>
-  <div id="hat" role="group" aria-label="Hạt giống và dụng cụ"></div>
+  <div class="khay"><div id="loc" role="group" aria-label="Lọc hạt giống"></div>
+  <div id="hat" role="group" aria-label="Hạt giống và dụng cụ"></div></div>
 </footer>
 <div id="hop" hidden><div role="dialog" aria-modal="true" aria-labelledby="hopTen"><header><h2 id="hopTen"></h2><button id="hopDong">Đóng</button></header><div id="hopIn"></div></div></div>
 <div id="bao" role="status"></div>
-<script src="luat.js?v=2"></script>
-<script src="ve.js?v=2"></script>
-<script src="am.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="luat.js?v=4"></script>
+<script src="ve.js?v=4"></script>
+<script src="am.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

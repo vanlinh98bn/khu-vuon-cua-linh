@@ -19,9 +19,13 @@
     if (Math.random() < .55) { vt = Math.max(0, Math.min(7, vt + Math.floor(Math.random() * 5) - 2)); not(THANG[vt], 0, 1.6, .06); }
     dem++;
   }
+  function cat() { // tiếng liềm: nhiễu lướt qua bộ lọc
+    const n = ac.sampleRate * .16 | 0, d = ac.createBuffer(1, n, ac.sampleRate), x = d.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const s = ac.createBufferSource(), l = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; s.buffer = d; l.type = 'bandpass'; l.Q.value = 1.4; l.frequency.setValueAtTime(2200, t); l.frequency.exponentialRampToValueAtTime(6500, t + .15); v.gain.value = .5; s.connect(l); l.connect(v); v.connect(ra); s.start();
+  }
   const BO = {
     trong: () => not(300, 0, .12, .2, 'sine', 180),
-    thu: () => { not(520, 0, .12, .2, 'sine', 780); not(780, .07, .16, .14); },
+    thu: () => { cat(); not(520, .09, .12, .2, 'sine', 780); not(780, .16, .16, .14); },
     bat: () => { not(900, 0, .09, .16, 'triangle', 1400); not(1300, .08, .1, .12); },
     xu: () => { not(988, 0, .1, .13, 'triangle'); not(1319, .08, .25, .13, 'triangle'); },
     len: () => [392, 523, 659, 784, 1047].forEach((f, i) => not(f, i * .09, .5, .16, 'triangle')),

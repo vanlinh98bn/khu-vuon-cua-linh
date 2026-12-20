@@ -4,6 +4,9 @@
   const dongho = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s < 60 ? s + ' giây' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const ngay = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const hep = matchMedia('(max-width:860px)');
+  for (const b of document.querySelectorAll('[data-h]')) b.insertAdjacentHTML('afterbegin', hinh(b.dataset.h));
+  // Trỏ chuột thành cái liềm khi rê lên cây chín
+  document.documentElement.style.setProperty('--liem', `url("${V.anh('contro-liem')}") 14 46, pointer`);
 
   // ---- Lưu
   let S, chon = 'dau', hopMo = null, luuDuoc = true;
@@ -23,6 +26,13 @@
     const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className = 'bay'; b.innerHTML = html;
     b.style.left = r.left + r.width / 2 - 28 + 'px'; b.style.top = r.top + r.height * .25 + 'px'; document.body.append(b); setTimeout(() => b.remove(), 1000);
   }
+  // Liềm vung qua gốc cây, vài mẩu lá bay ra
+  function gat(el, tre) {
+    const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const g = document.createElement('div'); g.className = 'gat'; g.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height * .6}px;--c:${r.width * .78}px;--t:${tre}ms`;
+    g.innerHTML = hinh('liem') + Array.from({ length: 7 }, (_, i) => `<i style="--x:${Math.round((Math.random() - .5) * r.width * 1.1)}px;--y:${-Math.round(20 + Math.random() * r.height * .35)}px;--g:${Math.round(Math.random() * 500 - 250)}deg;background:${['#7fb04a', '#4c8f33', '#d9b04a'][i % 3]}"></i>`).join('');
+    document.body.append(g); setTimeout(() => g.remove(), 800 + tre);
+  }
   // Chỉ ghi DOM khi nội dung đổi
   const nhoH = new Map();
   function ghi(id, h) { if (nhoH.get(id) !== h) { nhoH.set(id, h); $(id).innerHTML = h; } }
@@ -37,7 +47,7 @@
       $('vuon').append(b); chauEl.push({ b, svg: b.firstChild, them: b.lastChild });
     }
     while (chauEl.length > n) chauEl.pop().b.remove();
-    ghi('ke', `<div><img src="${V.anh('ke')}" alt=""></div>`.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
+    ghi('ke', `<div><img src="${V.anh('ke')}" alt=""></div>`.repeat(Math.ceil(n / (hep.matches ? 4 : 8))));
     chauEl.forEach((e, i) => {
       const p = S.chau[i];
       if (!p) {
@@ -60,7 +70,7 @@
     const now = Date.now(), p = S.chau[i], el = chauEl[i].b;
     if (!p) { if (!keo && !loi(L.muaChau(S))) { A.keu('xu'); bao('Có thêm một chậu mới'); } return xong(); }
     if (p.sau) { const r = L.bat(S, i); A.keu('bat'); bay(el, `+${r.xu}${hinh('xu')}${r.b ? hinh('bon') : ''}`); len(r.len); return xong(); }
-    if (L.chin(p, now)) { const r = L.thu(S, i, now); A.keu('thu'); bay(el, `+${r.n}${hinh(r.c.id)}`); len(r.len); return xong(); }
+    if (L.chin(p, now)) { const r = L.thu(S, i, now); A.keu('thu'); gat(el, 0); bay(el, `+${r.n}${hinh(r.c.id)}`); len(r.len); return xong(); }
     if (keo && (p.c || !L.CAY[chon])) return;
     if (chon === 'nang') { if (!loi(L.nang(S, i))) { A.keu('len'); bao('Đã nâng thành ' + L.CAP[p.cap].ten.toLowerCase() + ': cây lớn nhanh hơn'); } return xong(); }
     if (p.c) { if (chon === 'bon') { if (!loi(L.bon(S, i, now))) A.keu('thu'); return xong(); } return bao(L.CAY[p.c].ten + ' chín sau ' + dongho(p.t1 - now)); }
@@ -77,11 +87,15 @@
   $('vuon').addEventListener('click', e => { const b = chauCua(e); if (b && !(boClick && e.detail)) cham(+b.dataset.i); boClick = false; });
 
   // ---- Các vùng còn lại
+  let loc = '';
+  const LOAI = [['', 'Tất cả'], ['hạt', 'Lúa, ngô'], ['hoa', 'Hoa'], ['quả', 'Quả'], ['rau', 'Rau'], ['củ', 'Củ']];
+  $('loc').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; loc = b.dataset.l; A.keu('nut'); veHat(); $('hat').scrollLeft = 0; $('loc').querySelector('.chon').focus({ preventScroll: true }); };
   function veHat() {
+    ghi('loc', LOAI.map(([k, t]) => `<button data-l="${k}" class="${k === loc ? 'chon' : ''}" aria-pressed="${k === loc}">${t}</button>`).join(''));
     const nut = (id, ten, phu, lop = '', goi = ten) => `<button data-c="${id}" class="${lop}${chon === id ? ' chon' : ''}" aria-pressed="${chon === id}" title="${goi}">${hinh(id)}${ten}<small>${phu}</small></button>`;
     const tiep = Object.values(L.CAY).find(c => c.lv > S.lv);
     ghi('hat', nut('bon', 'Phân bón', 'có ' + so(S.bon), 'dc', 'Làm cây chín ngay') + nut('nang', 'Nâng chậu', 'từ 60 xu', 'dc', 'Chậu đẹp hơn, cây lớn nhanh hơn')
-      + L.moCay(S).reverse().map(c => nut(c.id, c.ten, c.hat ? c.hat + ' xu' : 'miễn phí', '', `${c.ten}: lớn trong ${dongho(c.t * 1000)}, bán ${c.ban} xu`)).join('')
+      + L.moCay(S).reverse().filter(c => !loc || c.loai === loc).map(c => nut(c.id, c.ten, c.hat ? c.hat + ' xu' : 'miễn phí', '', `${c.ten}: lớn trong ${dongho(c.t * 1000)}, bán ${c.ban} xu`)).join('')
       + (tiep ? `<button disabled>${hinh(tiep.id)}${tiep.ten}<small>cấp ${tiep.lv}</small></button>` : ''));
   }
   function veKhach() {
@@ -90,7 +104,7 @@
   }
   function veDau(now) {
     const can = L.xpCan(S.lv), v = L.vung(S.lv), m = L.nhiemVu(S);
-    ghi('lv', 'Cấp ' + S.lv); $('xp').style.width = S.xp / can * 100 + '%'; ghi('xpSo', so(S.xp) + '/' + so(can));
+    ghi('lv', `<small>Cấp</small>${S.lv}`); $('xp').style.width = S.xp / can * 100 + '%'; ghi('xpSo', so(S.xp) + '/' + so(can));
     ghi('xu', hinh('xu') + so(S.xu)); ghi('bon', hinh('bon') + so(S.bon)); ghi('vung', L.VUNG[v]); if ($('troi').dataset.v !== String(v)) { $('troi').dataset.v = v; $('troi').style.backgroundImage = `url(${V.anh('troi-' + v)})`; }
     $('nv').className = m.xong ? 'xong' : '';
     ghi('nv', `<small>Việc cần làm</small><b>${m.ten}<em>${m.xong ? 'Nhận ' + so(m.xu) + ' xu' : so(m.v) + '/' + so(m.n)}</em></b>`);
@@ -119,7 +133,7 @@
   };
   $('bThu').onclick = () => {
     const now = Date.now(), lens = []; let n = 0;
-    S.chau.forEach((p, i) => { const r = L.thu(S, i, now); if (r) { n += r.n; bay(chauEl[i].b, `+${r.n}${hinh(r.c.id)}`); lens.push(...r.len); } });
+    S.chau.forEach((p, i) => { const r = L.thu(S, i, now); if (r) { n += r.n; gat(chauEl[i].b, i % (hep.matches ? 4 : 8) * 45); bay(chauEl[i].b, `+${r.n}${hinh(r.c.id)}`); lens.push(...r.len); } });
     if (!n) return bao('Chưa có cây nào chín');
     A.keu('thu'); len(lens); xong();
   };
@@ -168,7 +182,7 @@
   function hopSo() {
     const sao = n => `<div class="vach" role="img" aria-label="Bậc ${L.sao(n)} trên 3">${[1, 2, 3].map(i => `<i class="${i <= L.sao(n) ? 'co' : ''}"></i>`).join('')}</div>`;
     const oCay = c => { const n = S.dem.thu[c.id] || 0, k = c.lv > S.lv; return `<div class="o ${k ? 'khoa' : ''}">${hinh(c.id)}${c.ten}${k ? `<small>Mở ở cấp ${c.lv}</small>` : `${sao(n)}<small>Đã thu ${so(n)}</small>`}</div>`; };
-    return '<p>Thu 10, 60 rồi 200 cái mỗi loại để đầy ba vạch.</p>' + ['hoa', 'rau', 'củ', 'quả'].map(l => `<h3>${l[0].toUpperCase() + l.slice(1)}</h3><div class="luoi">${Object.values(L.CAY).filter(c => c.loai === l).map(oCay).join('')}</div>`).join('')
+    return '<p>Thu 10, 60 rồi 200 cái mỗi loại để đầy ba vạch.</p>' + LOAI.slice(1).map(([l, t]) => `<h3>${t}</h3><div class="luoi">${Object.values(L.CAY).filter(c => c.loai === l).map(oCay).join('')}</div>`).join('')
       + `<h3>Bọ đã bắt</h3><div class="luoi">${Object.entries(L.SAU).map(([k, t]) => { const n = S.dem.loaisau[k] || 0; return `<div class="o ${n ? '' : 'khoa'}">${hinh(V.hinhSau[k])}${t}<small>${n ? so(n) + ' con' : 'Chưa gặp'}</small></div>`; }).join('')}</div>`;
   }
   const hopCai = () => `<h3>Âm thanh</h3><div class="hangcho"><button class="nutc phu" data-am="tieng">Tiếng động: ${A.tt.tieng ? 'bật' : 'tắt'}</button><button class="nutc phu" data-am="nhac">Nhạc nền: ${A.tt.nhac ? 'bật' : 'tắt'}</button></div>

@@ -12,7 +12,7 @@
   them('bapcai', 'Bắp cải', 4, 50, 5, 11, 6, 'rau', 'dat');
   them('mamxoi', 'Mâm xôi', 5, 70, 7, 14, 8, 'quả', 'bui');
   them('hong', 'Hoa hồng', 5, 80, 8, 16, 9, 'hoa', 'hoa');
-  them('ngo', 'Ngô', 6, 75, 8, 16, 9, 'rau', 'cao');
+  them('ngo', 'Ngô', 6, 75, 8, 16, 9, 'hạt', 'cao');
   them('oaihuong', 'Oải hương', 7, 90, 9, 18, 10, 'hoa', 'hoa');
   them('catim', 'Cà tím', 7, 85, 9, 17, 10, 'rau', 'bui');
   them('duahau', 'Dưa hấu', 8, 110, 11, 22, 12, 'quả', 'dat');
@@ -31,6 +31,25 @@
   them('hoatrang', 'Hoa quỳnh', 18, 220, 25, 52, 26, 'hoa', 'hoa');
   them('quasao', 'Khế', 19, 240, 28, 58, 29, 'quả', 'bui');
   them('keomay', 'Cherry', 20, 260, 30, 64, 32, 'quả', 'bui');
+
+  them('lua', 'Lúa', 2, 35, 3, 7, 4, 'hạt', 'lua');
+  them('cucai', 'Củ cải đỏ', 3, 35, 4, 9, 5, 'củ', 'cu');
+  them('vantho', 'Vạn thọ', 6, 70, 7, 15, 8, 'hoa', 'hoa');
+  them('dauhalan', 'Đậu hà lan', 8, 85, 10, 19, 10, 'rau', 'gian');
+  them('tao', 'Táo đỏ', 10, 115, 12, 24, 13, 'quả', 'bui');
+  them('suplo', 'Súp lơ', 12, 120, 14, 28, 15, 'rau', 'dat');
+  them('cam', 'Cam', 14, 150, 17, 34, 18, 'quả', 'bui');
+  them('namhuong', 'Nấm hương', 15, 130, 17, 35, 18, 'rau', 'dat');
+  them('mai', 'Mai vàng', 16, 180, 20, 42, 21, 'hoa', 'hoa');
+  them('chuoi', 'Chuối', 18, 200, 24, 49, 25, 'quả', 'cao');
+  them('xoai', 'Xoài', 21, 260, 32, 67, 33, 'quả', 'bui');
+  them('lan', 'Lan hồ điệp', 22, 270, 34, 72, 35, 'hoa', 'hoa');
+  them('dudu', 'Đu đủ', 23, 270, 35, 74, 36, 'quả', 'cao');
+  them('luu', 'Lựu', 24, 280, 37, 78, 38, 'quả', 'bui');
+  them('vai', 'Vải', 26, 290, 40, 84, 40, 'quả', 'bui');
+  them('mangcut', 'Măng cụt', 28, 300, 44, 92, 44, 'quả', 'bui');
+  // Giữ thứ tự theo cấp mở: đơn hàng và thanh hạt giống dựa vào thứ tự này
+  { const ds = Object.values(CAY).sort((a, b) => a.lv - b.lv); for (const c of ds) { delete CAY[c.id]; CAY[c.id] = c; } }
 
   const MAY = {
     ep: { ten: 'Quầy nước ép', lv: 3 }, lo: { ten: 'Lò bánh', lv: 5 }, hoa: { ten: 'Bàn cắm hoa', lv: 7 },
@@ -54,11 +73,20 @@
   mon('bocuc', 'Vòng cúc họa mi', 'hoa', 13, 65, { cuc: 2, camtu: 1 }, 114, '#7fb4f0');
   mon('botrang', 'Bó quỳnh sen', 'hoa', 18, 90, { hoatrang: 2, sen: 1 }, 205, '#a9b8ff');
 
+  mon('bgao', 'Bánh gạo', 'lo', 5, 45, { lua: 3 }, 34, '#efe3c4');
+  mon('eptao', 'Nước ép táo', 'ep', 10, 50, { tao: 2 }, 66, '#d9b04a');
+  mon('epcam', 'Nước cam', 'ep', 14, 55, { cam: 2 }, 94, '#f08a1c');
+  mon('bomai', 'Bó mai vạn thọ', 'hoa', 16, 80, { mai: 2, vantho: 1 }, 132, '#e3b94a');
+  mon('bchuoi', 'Bánh chuối', 'lo', 18, 80, { chuoi: 2, lua: 1 }, 142, '#f9ecc4');
+  mon('epxoai', 'Sinh tố xoài', 'ep', 21, 80, { xoai: 2 }, 178, '#f5b52a');
+  mon('bolan', 'Giỏ lan hồ điệp', 'hoa', 22, 90, { lan: 2 }, 190, '#e9a4d2');
+  { const ds = Object.values(MON).sort((a, b) => a.lv - b.lv); for (const c of ds) { delete MON[c.id]; MON[c.id] = c; } }
+
   const CAP = [null, { ten: 'Chậu đất nung' }, { ten: 'Chậu men ngọc', gia: 60 }, { ten: 'Chậu sứ vẽ lam', gia: 160 }, { ten: 'Chậu đá cẩm thạch', gia: 380 }, { ten: 'Chậu đồng thau', gia: 850 }];
   const SAU = { xanh: 'Sâu xanh', rua: 'Bọ rùa', sen: 'Ốc sên', buom: 'Bươm bướm', ong: 'Ong mật' };
   const KHACH = { cao: 'Tiệm hoa Mộc Lan', tho: 'Quán trà An Nhiên', meo: 'Tiệm bánh Lò Gạch', gau: 'Nhà hàng Sông Quê', ech: 'Chợ phiên Bến Đá', cut: 'Khách sạn Đỉnh Gió' };
   const VUNG = ['Sớm trên đỉnh mây', 'Trưa trong', 'Chiều hồng', 'Hoàng hôn', 'Đêm trăng'];
-  const MAXCHAU = 24;
+  const MAXCHAU = 40;
 
   const NV = [
     ['Thu hoạch 6 quả dâu tây', 'thu.dau', 6, 15, 1], ['Thu hoạch 6 củ cà rốt', 'thu.carot', 6, 20, 1],
@@ -70,8 +98,10 @@
     ['Bắt tổng cộng 25 con bọ', 'sau', 25, 150, 3], ['Có 12 chậu cây', 'chau', 12, 180, 3],
     ['Làm tổng cộng 15 món', 'lam', 15, 220, 3], ['Thu 16 quả dưa hấu', 'thu.duahau', 16, 250, 3],
     ['Giao tổng cộng 40 đơn', 'giao', 40, 320, 4], ['Nâng cấp tổng cộng 12 lần', 'nang', 12, 400, 4],
-    ['Thu 20 chùm nho', 'thu.nho', 20, 450, 4], ['Có đủ 24 chậu cây', 'chau', 24, 800, 5],
+    ['Thu 20 chùm nho', 'thu.nho', 20, 450, 4], ['Có 24 chậu cây', 'chau', 24, 800, 5],
     ['Thu 20 hoa quỳnh', 'thu.hoatrang', 20, 900, 5], ['Thu 20 quả cherry', 'thu.keomay', 20, 1200, 8],
+    ['Thu 60 bông lúa', 'thu.lua', 60, 1300, 5], ['Thu 20 quả xoài', 'thu.xoai', 20, 1400, 5], ['Có 32 chậu cây', 'chau', 32, 1800, 6],
+    ['Thu 30 bông lan hồ điệp', 'thu.lan', 30, 2000, 6], ['Thu 30 quả măng cụt', 'thu.mangcut', 30, 2500, 8], ['Có đủ 40 chậu cây', 'chau', 40, 4000, 10],
   ];
 
   const rnd = n => Math.floor(Math.random() * n), boc = a => a[rnd(a.length)];
@@ -170,7 +200,7 @@
   }
   const tuChoi = (S, i, now) => { S.don[i] = { cho: now + 12000 }; };
   const giaChau = S => Math.round(40 * Math.pow(1.24, S.chau.length - 6));
-  const lvChau = S => S.chau.length - 4;
+  const lvChau = S => S.chau.length < 24 ? S.chau.length - 4 : 20 + Math.ceil((S.chau.length - 23) * .6);
   function muaChau(S) {
     if (S.chau.length >= MAXCHAU) return 'Đã đủ chậu';
     if (S.lv < lvChau(S)) return 'Cần lên cấp ' + lvChau(S);
