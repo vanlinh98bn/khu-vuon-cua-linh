@@ -1,0 +1,76 @@
+// Mở game trong Edge ẩn (hồ sơ tạm riêng), chơi thử bằng chuột thật, chụp ảnh. node thu-giao-dien.mjs <thư mục tạm> [maytinh|dienthoai]
+import { spawn } from 'node:child_process';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const L = createRequire(import.meta.url)('./luat.js');
+const ra = path.resolve(process.argv[2]); mkdirSync(ra, { recursive: true });
+const url = pathToFileURL(path.join(import.meta.dirname, 'index.html')).href, cho = ms => new Promise(r => setTimeout(r, ms));
+const KHOA = 'vuon-ca-voi-1';
+
+async function mo(ten, port, W, H, viec) {
+  if (process.argv[3] && process.argv[3] !== ten) return;
+  const hs = path.join(ra, 'hs-' + ten + process.pid), loi = []; let ws;
+  const ed = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${hs}`, '--no-first-run', '--mute-audio', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+  try {
+    let tab; for (let i = 0; i < 60 && !tab; i++) { await cho(250); try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch {} }
+    ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const pend = {};
+    ws.onmessage = m => { m = JSON.parse(m.data); if (m.id) { pend[m.id]?.(m.result || m); delete pend[m.id]; } else if (m.method === 'Runtime.exceptionThrown') loi.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
+    const g = (method, params = {}) => new Promise((r, x) => { const i = ++id, h = setTimeout(() => x(Error('quá 10s: ' + method)), 10000); pend[i] = v => { clearTimeout(h); r(v); }; ws.send(JSON.stringify({ id: i, method, params })); });
+    const js = async e => { const r = await g('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw Error(e + ' -> ' + r.exceptionDetails.exception?.description); return r.result?.value; };
+    const anh = async n => writeFileSync(path.join(ra, `${ten}-${n}.png`), Buffer.from((await g('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    const chuot = (type, x, y) => g('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+    const tam = i => js(`(()=>{const r=document.querySelectorAll('.chau')[${i}].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.6]})()`);
+    const bam = async i => { const [x, y] = await tam(i); await chuot('mousePressed', x, y); await chuot('mouseReleased', x, y); };
+    const nut = s => js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim().startsWith(${JSON.stringify(s)}));if(!b)throw Error('khong co nut '+${JSON.stringify(s)});b.click()})()`);
+    const luu = () => js(`JSON.parse(localStorage.getItem('${KHOA}'))`);
+    await g('Runtime.enable'); await g('Page.enable'); await g('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    const tai = async () => { await g('Page.navigate', { url }); await cho(1500); };
+    const nap = async S => { await js(`localStorage.setItem('${KHOA}',${JSON.stringify(JSON.stringify(S))})`); await tai(); };
+    await tai();
+    const dung = (d, t) => { if (!d) loi.push('SAI: ' + t); };
+    await viec({ js, anh, nut, cho, tai, nap, bam, tam, chuot, luu, dung });
+    dung(!await js('document.documentElement.scrollWidth>innerWidth'), 'tràn ngang');
+  } catch (e) { loi.push('HỎNG: ' + e.message); }
+  try { ws?.close(); } catch {} ed.kill(); await cho(400); console.log(ten, loi.length ? loi : 'đạt');
+  try { rmSync(hs, { recursive: true, force: true, maxRetries: 3, retryDelay: 300 }); } catch {}
+}
+
+function vuonLon() { // vườn cấp 20: đủ loại cây, mọi kiểu chậu
+  const now = Date.now(), S = L.moi(now), ds = Object.keys(L.CAY); S.lv = 20; S.xu = 5000; S.bon = 9; S.qua = 'x';
+  S.chau = Array.from({ length: 24 }, (_, i) => ({ c: ds[(i + 4) % 28], t0: now - 60000, t1: i % 6 === 5 ? now + 60000 : now - 1, cap: 1 + i % 5, sau: i % 6 === 5 ? ['xanh', 'rua', 'ong', 'buom'][i / 6 | 0] : null }));
+  for (const k of [...ds, ...Object.keys(L.MON)]) S.kho[k] = 8; ds.forEach((k, i) => S.dem.thu[k] = i * 9);
+  S.don = [0, 1, 2].map(() => ({ cho: now })); L.nhip(S, now); return S;
+}
+
+await mo('maytinh', 9471, 1280, 860, async t => {
+  await t.anh('1-dau');
+  const a = await t.tam(0), b = await t.tam(1), c = await t.tam(2);
+  await t.chuot('mousePressed', ...a); await t.chuot('mouseMoved', ...b); await t.chuot('mouseMoved', ...c); await t.chuot('mouseReleased', ...c);
+  let S = await t.luu(); t.dung(S.chau.slice(0, 4).map(p => p.c).join() === 'dau,dau,dau,', 'rê chuột trồng 3 chậu: ' + S.chau.map(p => p.c));
+  await t.nut('Trồng đầy'); S = await t.luu(); t.dung(S.chau.every(p => p.c === 'dau'), 'trồng đầy');
+  await t.nut('Phân bón'); await t.bam(0); S = await t.luu(); t.dung(S.bon === 2 && S.chau[0].t1 <= Date.now(), 'bón phân');
+  await t.bam(0); S = await t.luu(); t.dung(S.kho.dau >= 2 && !S.chau[0].c, 'thu hoạch');
+  await t.cho(5000); await t.anh('2-lon'); await t.cho(8000);
+  await t.nut('Thu hoạch hết'); S = await t.luu(); t.dung(S.kho.dau >= 12, 'thu hết, có ' + S.kho.dau);
+  await t.nut('Giao'); S = await t.luu(); t.dung(S.dem.giao === 1, 'giao đơn');
+  await t.js(`document.getElementById('hop').hidden||document.getElementById('hopDong').click()`);
+  await t.nut('Thu hoạch 6'); S = await t.luu(); t.dung(S.nv === 1, 'nhận thưởng');
+  const xu = S.xu; await t.tai(); S = await t.luu(); t.dung(S.xu === xu && S.dem.giao === 1, 'mở lại còn tiến độ');
+
+  await t.nap(vuonLon()); await t.anh('3-qua'); await t.nut('Nhận quà'); await t.anh('4-vuonlon');
+  await t.js(`document.querySelector('main').scrollTop=9999`); await t.anh('5-cavoi');
+  await t.nut('Xưởng'); await t.nut('Làm'); S = await t.luu(); t.dung(S.may.ep.length === 1, 'làm món'); await t.anh('6-xuong'); await t.nut('Đóng');
+  await t.nut('Kho'); await t.nut('Bán hết'); await t.anh('7-kho'); await t.nut('Đóng');
+  await t.nut('Sổ cây'); await t.anh('8-so'); await t.nut('Đóng');
+  await t.nut('Cài đặt'); await t.nut('Chép mã'); const ma = await t.js(`document.getElementById('ma').value`); await t.nut('Xóa vườn'); await t.nut('Bấm lần nữa');
+  t.dung((await t.luu()).lv === 1, 'xóa vườn');
+  await t.nut('Cài đặt'); await t.js(`document.getElementById('ma').value=${JSON.stringify(ma)}`); await t.nut('Mở mã'); await t.nut('Thay bằng'); t.dung((await t.luu()).lv === 20, 'mở mã');
+  await t.js(`localStorage.setItem('${KHOA}','hỏng{')`); await t.tai(); t.dung((await t.luu()).lv === 1, 'bản lưu hỏng vẫn mở được');
+});
+await mo('dienthoai', 9472, 375, 720, async t => {
+  await t.anh('1-dau'); const S = vuonLon(); S.lv = 7; S.xp = L.xpCan(7) - 1; S.chau = S.chau.slice(0, 11); S.don = [0, 1, 2].map(() => ({ cho: 1 })); L.nhip(S, Date.now());
+  await t.nap(S); await t.nut('Nhận quà'); await t.anh('2-vuon'); await t.nut('Thu hoạch hết'); await t.cho(300); await t.anh('3-lencap'); await t.nut('Làm vườn tiếp'); await t.nut('Xưởng'); await t.anh('4-xuong');
+});
+process.exit(0);
