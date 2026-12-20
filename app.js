@@ -37,7 +37,7 @@
       $('vuon').append(b); chauEl.push({ b, svg: b.firstChild, them: b.lastChild });
     }
     while (chauEl.length > n) chauEl.pop().b.remove();
-    ghi('ke', '<div><img src="anh/ke.webp" alt=""></div>'.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
+    ghi('ke', '<div><img src="' + V.anh('ke') + '" alt=""></div>'.repeat(Math.ceil(n / (hep.matches ? 4 : 6))));
     chauEl.forEach((e, i) => {
       const p = S.chau[i];
       if (!p) {
@@ -91,7 +91,7 @@
   function veDau(now) {
     const can = L.xpCan(S.lv), v = L.vung(S.lv), m = L.nhiemVu(S);
     ghi('lv', 'Cấp ' + S.lv); $('xp').style.width = S.xp / can * 100 + '%'; ghi('xpSo', so(S.xp) + '/' + so(can));
-    ghi('xu', hinh('xu') + so(S.xu)); ghi('bon', hinh('bon') + so(S.bon)); ghi('vung', L.VUNG[v]); if ($('troi').dataset.v !== String(v)) { $('troi').dataset.v = v; $('troi').style.backgroundImage = `url(anh/troi-${v}.webp)`; }
+    ghi('xu', hinh('xu') + so(S.xu)); ghi('bon', hinh('bon') + so(S.bon)); ghi('vung', L.VUNG[v]); if ($('troi').dataset.v !== String(v)) { $('troi').dataset.v = v; $('troi').style.backgroundImage = `url(${V.anh('troi-' + v)})`; }
     $('nv').className = m.xong ? 'xong' : '';
     ghi('nv', `<small>Việc cần làm</small><b>${m.ten}<em>${m.xong ? 'Nhận ' + so(m.xu) + ' xu' : so(m.v) + '/' + so(m.n)}</em></b>`);
     $('bXuong').classList.toggle('moi', Object.values(S.may).some(q => q.some(j => j.t1 <= now)));
