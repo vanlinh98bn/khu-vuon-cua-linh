@@ -1,22 +1,24 @@
 :root{--dam:#14211b;--dam2:#21332a;--nga:#f4efe4;--mo:#b9c2b6;--dong:#d0a75c;--muc:#1d2721;--phu:#5c665f;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;color:var(--nga);background:#3c5a6c;font:400 15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--nga);background:#3c5a6c;font:400 15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+@supports(height:100dvh){body{height:100dvh}}
+img{-webkit-touch-callout:none}
 button{font:inherit;font-weight:500;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:6px;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--dong);outline-offset:2px}
 h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.15}p{margin:0}
 .h{width:30px;height:30px;flex:none;display:block;object-fit:contain}
 #troi{position:fixed;inset:0;z-index:-1;background:center bottom/cover no-repeat;transition:background-image 1.5s}
 
-#dau{display:flex;align-items:center;gap:6px 16px;padding:8px 18px;background:linear-gradient(#14211bf2,#14211bcc)}
+#dau{display:flex;align-items:center;gap:6px 16px;padding:max(8px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));background:linear-gradient(#14211bf2,#14211bcc)}
 .lv{width:54px;height:54px;flex:none;border-radius:50%;background:var(--dam);border:3px solid var(--dong);display:grid;place-content:center;text-align:center;font-size:20px;font-weight:600;line-height:1}.lv small{display:block;font-size:13px;font-weight:400;line-height:1.1;color:var(--mo)}
 .ten h1{font-size:23px;white-space:nowrap}.ten span{font-size:13px;color:var(--mo)}
 .cap{flex:1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mo)}
 .thanh{flex:0 1 220px;height:8px;border-radius:4px;background:#3a4c42;overflow:hidden}.thanh i{display:block;height:100%;background:var(--dong);transition:width .3s}
 .cua{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.cua .h{width:30px;height:30px}
 
-#giua{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#f4efe480 transparent}
+#giua{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#f4efe480 transparent}
 #ben{max-width:1240px;margin:auto;padding:10px 16px 0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px}
 #nv{text-align:left;background:var(--dam2);padding:8px 14px;border-radius:8px}
 #nv small{display:block;color:var(--mo);font-size:13px}#nv b{font-weight:500;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}#nv em{font-style:normal;white-space:nowrap;color:var(--dong)}
@@ -40,7 +42,7 @@ main{padding:0 16px 46px}
 #vuon{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .chau{position:relative;padding:0;display:block;width:100%;aspect-ratio:320/448;border-radius:8px}
 .chau .ly{position:absolute;inset:0}.chau .ly img{position:absolute;inset:0;width:100%;height:100%;transition:filter .2s}
-.chau:hover .ly img{filter:brightness(1.1)}
+@media(hover:hover){.chau:hover .ly img{filter:brightness(1.1)}}
 .la{transform-origin:50% 68%;animation:dua 4.5s ease-in-out infinite alternate}.chau:nth-child(even) .la{animation-delay:-2s}.chau:nth-child(3n) .la{animation-delay:-3.4s}
 @keyframes dua{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 .chau.chin::after{content:"";position:absolute;left:50%;bottom:-1.5%;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd98c;box-shadow:0 0 9px 3px #ffcf70}
@@ -51,16 +53,16 @@ main{padding:0 16px 46px}
 @keyframes bo{from{transform:translateY(-2px) rotate(-4deg)}to{transform:translateY(2px) rotate(4deg)}}
 .chau.mua .ly{opacity:.45}.the{position:absolute;left:8%;right:8%;top:40%;background:var(--dam);border-radius:6px;padding:5px 2px;font-size:13px;line-height:1.35}.the b{color:var(--dong);font-weight:600}
 
-#chan{background:var(--dam);padding:8px 18px;display:flex;gap:18px;align-items:center}
+#chan{background:var(--dam);padding:8px max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;gap:18px;align-items:center}
 .viec{display:grid;grid-template-columns:repeat(3,78px);gap:6px;flex:none}
-.viec button{background:var(--dam2);padding:4px 2px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:1px;position:relative}.viec button:hover{background:#2e443a}
+.viec button{background:var(--dam2);padding:4px 2px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:1px;position:relative}@media(hover:hover){.viec button:hover{background:#2e443a}}
 .viec .h{width:36px;height:36px}.viec #bThu{background:var(--dong);color:var(--muc);font-weight:600}
 .viec .moi::after{content:"";position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--dong)}
 .khay{flex:1}
 #loc{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#loc button{flex:none;padding:0 14px;color:var(--mo);font-size:14px}#loc .chon{color:var(--nga);box-shadow:inset 0 -2px var(--dong);border-radius:0}
 #hat{display:flex;gap:4px;overflow-x:auto;margin-top:4px;padding:2px;scrollbar-width:thin;scrollbar-color:#51655a transparent}
 #hat button{flex:none;width:90px;padding:5px 3px;display:grid;justify-items:center;align-content:start;font-size:13px;line-height:1.25;border:1px solid transparent}
-#hat button:hover{background:var(--dam2)}#hat .h{width:46px;height:46px;margin-bottom:2px}
+@media(hover:hover){#hat button:hover{background:var(--dam2)}}#hat .h{width:46px;height:46px;margin-bottom:2px}
 #hat small{font-size:13px;font-weight:400;color:var(--mo)}
 #hat button.chon{background:#2c4136;border-color:var(--dong)}#hat button:disabled{opacity:.45;cursor:default}
 #hat button.dc:nth-child(2){margin-right:10px}
@@ -73,10 +75,10 @@ main{padding:0 16px 46px}
 .gat i{position:absolute;width:11px;height:5px;border-radius:9px 1px;opacity:0;animation:laBay .55s calc(var(--t) + .16s) ease-out}
 @keyframes laBay{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--g))}}
 
-#hop{position:fixed;inset:0;background:#0b130fb0;display:grid;place-items:center;padding:12px;z-index:5}
-#hop>div{background:var(--nga);color:var(--muc);border-radius:10px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+#hop{position:fixed;inset:0;background:#0b130fb0;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));z-index:5}
+#hop>div{background:var(--nga);color:var(--muc);border-radius:10px;width:min(760px,100%);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden}
 #hop header{display:flex;justify-content:space-between;align-items:center;background:var(--dam);color:var(--nga);padding:8px 10px 8px 24px}
-#hopDong{padding:0 14px;color:var(--mo)}#hop h2{font-size:24px}#hopIn{overflow:auto;padding:18px 24px 24px;scrollbar-width:thin}
+#hopDong{padding:0 14px;color:var(--mo)}#hop h2{font-size:24px}#hopIn{overflow:auto;overscroll-behavior:contain;padding:18px 24px 24px;scrollbar-width:thin}
 #hopIn h3{font-size:20px;margin:22px 0 8px}#hopIn h3:first-child{margin-top:0}#hopIn p{margin-bottom:10px;max-width:64ch;line-height:1.6}
 .dong{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #ddd5c3}
 .dong>div{flex:1;font-weight:500}.dong small{display:block;font-weight:400;font-size:13px;color:var(--phu)}.dong>.h{width:56px;height:56px}
@@ -101,7 +103,8 @@ textarea{width:100%;height:80px;font:16px monospace;border:1px solid #b9b19f;bor
  #ben{display:block;padding:8px 8px 0}#nv{display:block;width:100%;margin-bottom:8px;padding:7px 12px}#nv small{display:none}
  #khach{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.phieu{width:216px;flex:none}
  main{padding:0 6px 40px}#gian{padding:0 4px}#gian::before{inset:50px 18px -24px}#vuon{grid-template-columns:repeat(4,minmax(0,1fr))}#ke img{object-fit:cover}.gio{left:9%;right:9%}.the{left:0;right:0}
- #chan{padding:6px;display:block}.viec{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.viec button{padding:3px 0}.viec .h{width:30px;height:30px}#loc button{padding:0 12px}#hat{margin-top:2px;scrollbar-width:none}#hat button{width:80px;padding:4px 2px}#hat .h{width:38px;height:38px}
- #hopIn{padding:14px 16px 20px}#hop header{padding-left:16px}.dong{gap:10px}.dong>.h{width:46px;height:46px}.nutc{padding:0 12px}.luoi{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.mung .o{width:120px}.mung .o>.h{width:90px;height:90px}#bao{bottom:215px}
+ #dau{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
+ #chan{padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));display:block}.viec{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.viec button{padding:3px 0}.viec .h{width:30px;height:30px}#loc button{padding:0 12px}#hat{margin-top:2px;scrollbar-width:none}#hat button{width:80px;padding:4px 2px}#hat .h{width:38px;height:38px}
+ #hopIn{padding:14px 16px 20px}#hop header{padding-left:16px}.dong{gap:10px}.dong>.h{width:46px;height:46px}.nutc{padding:0 12px}.luoi{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.mung .o{width:120px}.mung .o>.h{width:90px;height:90px}#bao{bottom:calc(215px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}.bay{animation-duration:1s!important}.gat .h{animation-duration:.46s!important}.gat i{display:none}}

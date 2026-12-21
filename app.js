@@ -211,7 +211,9 @@
   };
 
   // ---- Nhịp
-  addEventListener('pointerdown', () => A.mo()); addEventListener('keydown', () => A.mo());
+  addEventListener('pointerdown', () => A.mo()); addEventListener('touchend', () => A.mo()); addEventListener('click', () => A.mo()); addEventListener('keydown', () => A.mo());
+  // iPhone có thể đóng thẻ khi ở nền: lưu ngay lúc rời game
+  addEventListener('pagehide', luu); document.addEventListener('visibilitychange', () => { if (document.hidden) luu(); });
   // Mở hai thẻ cùng lúc: thẻ kia nhận bản mới nhất thay vì ghi đè
   addEventListener('storage', e => { if (e.key === KHOA && e.newValue) { try { const s = L.sua(JSON.parse(e.newValue), Date.now()); if (s) { S = s; ve(); } } catch (x) {} } });
   setInterval(() => { if (document.hidden) return; L.nhip(S, Date.now()); ve(); }, 500);

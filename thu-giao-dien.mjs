@@ -1,4 +1,4 @@
-// Mở game trong Edge ẩn (hồ sơ tạm riêng), chơi thử bằng chuột thật, chụp ảnh. node thu-giao-dien.mjs <thư mục tạm> [maytinh|maytinh2|dienthoai]
+// Mở game trong Edge ẩn (hồ sơ tạm riêng), chơi thử bằng chuột thật, chụp ảnh. node thu-giao-dien.mjs <thư mục tạm> [maytinh|maytinh2|dienthoai|ip12|liem]
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -26,9 +26,9 @@ async function mo(ten, port, W, H, viec) {
     const bam = async i => { const [x, y] = await tam(i); await chuot('mousePressed', x, y); await chuot('mouseReleased', x, y); };
     const nut = s => js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim().startsWith(${JSON.stringify(s)}));if(!b)throw Error('khong co nut '+${JSON.stringify(s)});b.click()})()`);
     const luu = () => js(`JSON.parse(localStorage.getItem('${KHOA}'))`);
-    await g('Runtime.enable'); await g('Page.enable'); await g('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    await g('Runtime.enable'); await g('Page.enable'); await g('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: ten === 'ip12' ? 3 : 1, mobile: ten === 'ip12' });
     const tai = async () => { await js('window.trangCu=1'); await g('Page.navigate', { url }); for (let i = 0; i < 80; i++) { await cho(150); if (await js(`!window.trangCu&&document.readyState==='complete'&&!!document.querySelector('.chau')`).catch(() => 0)) break; } await cho(200); };
-    const nap = async S => { await js(`localStorage.setItem('${KHOA}',${JSON.stringify(JSON.stringify(S))})`); await tai(); };
+    const nap = async S => { const v = JSON.stringify(JSON.stringify(S)); await js(`localStorage.setItem('${KHOA}',${v});const g=()=>localStorage.setItem('${KHOA}',${v});addEventListener('pagehide',g);document.addEventListener('visibilitychange',g)`); await tai(); }; // game tự lưu khi rời trang: ghi đè lại sau nó
     await tai();
     const dung = (d, t) => { if (!d) loi.push('SAI: ' + t); };
     await viec({ js, anh, nut, cho, tai, nap, bam, tam, chuot, luu, dung });
@@ -77,6 +77,14 @@ await mo('maytinh2', 9473, 1280, 860, async t => {
 await mo('dienthoai', 9472, 375, 720, async t => {
   await t.anh('1-dau'); const S = vuonLon(); S.lv = 7; S.xp = L.xpCan(7) - 1; S.chau = S.chau.slice(0, 11); S.don = [0, 1, 2].map(() => ({ cho: 1 })); L.nhip(S, Date.now());
   await t.nap(S); await t.nut('Nhận quà'); await t.anh('2-vuon'); await t.nut('Thu hết'); await t.cho(300); await t.anh('3-lencap'); await t.nut('Làm vườn tiếp'); await t.nut('Xưởng'); await t.anh('4-xuong');
+});
+
+await mo('ip12', 9475, 390, 664, async t => { // iPhone 12 trong Safari (đã trừ thanh địa chỉ), nhạc Giáng sinh phải chạy
+  await t.anh('1-dau'); const S = vuonLon(); S.lv = 9; await t.nap(S); await t.nut('Nhận quà'); await t.bam(0); await t.cho(2500);
+  t.dung(await t.js('!!window.A&&A.tt.nhac'), 'nhạc nền bật'); await t.anh('2-vuon');
+  const r = await t.js(`(()=>{const a=document.getElementById('chan').getBoundingClientRect(),b=document.getElementById('dau').getBoundingClientRect();return [a.bottom,b.top,innerHeight]})()`);
+  t.dung(r[0] <= r[2] + 1 && r[1] >= 0, 'đầu và chân nằm trong màn hình ' + r);
+  await t.nut('Cài đặt'); await t.anh('3-cai');
 });
 
 await mo('liem', 9474, 1280, 860, async t => { // dừng hình lúc liềm đang vung để nhìn tận mắt
