@@ -161,7 +161,7 @@
   $('vuon').addEventListener('touchstart', e => { const t = e.touches[0], b = chauCua(e); vuot = e.touches.length === 1 && b ? { x: t.clientX, y: t.clientY, b, da: null } : null; }, { passive: true });
   $('vuon').addEventListener('touchmove', e => {
     if (!vuot) return; const t = e.touches[0], dx = Math.abs(t.clientX - vuot.x), dy = Math.abs(t.clientY - vuot.y);
-    if (!vuot.da) { if (dy > 9 && dy > dx) { vuot = null; return; } if (dx < 9) return; vuot.da = new Set(); A.mo(); }
+    if (!vuot.da) { if (dy > 9 && dy > dx) { vuot = null; return; } if (dx < 9) return; vuot.da = new Set(); }
     if (e.cancelable) e.preventDefault();
     for (const b of [vuot.b, document.elementFromPoint(t.clientX, t.clientY)?.closest('.chau')]) if (b && !vuot.da.has(b)) { vuot.da.add(b); if (S.chau[+b.dataset.i]) cham(+b.dataset.i, true); }
   }, { passive: false });
@@ -295,7 +295,7 @@
   };
 
   // ---- Nhịp
-  addEventListener('pointerdown', () => A.mo()); addEventListener('touchend', () => A.mo()); addEventListener('click', () => A.mo()); addEventListener('keydown', () => A.mo());
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') A.mo(); }); addEventListener('touchend', () => A.mo()); addEventListener('click', () => A.mo()); addEventListener('keydown', () => A.mo());
   // iPhone có thể đóng thẻ khi ở nền: lưu ngay lúc rời game
   addEventListener('pagehide', luu); document.addEventListener('visibilitychange', () => { if (document.hidden) luu(); });
   // Mở hai thẻ cùng lúc: thẻ kia nhận bản mới nhất thay vì ghi đè

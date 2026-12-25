@@ -3,15 +3,29 @@
 // Deck the Halls, Silent Night), chơi bằng tiếng chuông nhỏ, có bè trầm và hợp âm nhẹ.
 (function () {
   let ac, ra, hen, on; const tt = { tieng: true, nhac: true };
+  // iPhone: nút gạt im lặng tắt cả tiếng web. Khai báo là 'playback' (iOS 17 trở lên), máy cũ hơn thì phát kèm một tệp im lặng lặp lại.
+  const cham = matchMedia('(pointer:coarse)').matches; let im;
+  function moLoa() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+    if (!cham) return;
+    if (!im) {
+      const n = 8000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), chu = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
+      chu(0, 'RIFF'); v.setUint32(4, 36 + n, true); chu(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); chu(36, 'data'); v.setUint32(40, n, true);
+      im = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); im.loop = true; im.setAttribute('playsinline', '');
+    }
+    if (im.paused && (tt.tieng || tt.nhac)) im.play().catch(() => {});
+  }
   function mo() {
+    moLoa();
     if (!ac) {
       const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
-      ac = new K(); ra = ac.createGain(); ra.gain.value = .5; ra.connect(ac.destination);
-      // iPhone: phát một mẫu im lặng ngay trong lần chạm đầu để mở khóa âm thanh
-      const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0);
+      ac = new K(); ra = ac.createGain(); ra.gain.value = cham ? 1.5 : .6; // loa điện thoại nhỏ nên tăng tiếng, có bộ nén để không rè
+      const nen = ac.createDynamicsCompressor(); ra.connect(nen); nen.connect(ac.destination);
       const n = ac.sampleRate * .12 | 0; on = ac.createBuffer(1, n, ac.sampleRate); const x = on.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
     }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (ac.state !== 'running') { // phát một mẫu im lặng trong chính cú chạm để iPhone mở khóa
+      const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0); ac.resume().catch(() => {});
+    }
     if (tt.nhac && !hen) hen = setInterval(nhac, 120);
   }
   function notLuc(f, s, d, to, kieu = 'sine', f2) {
@@ -91,6 +105,6 @@
     nut: () => not(600, 0, .05, .08),
   };
   // iPhone tạm dừng âm thanh khi tắt màn hình hay có cuộc gọi: mở lại khi quay về
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  window.A = { mo, tt, keu: k => { if (tt.tieng && ac && ac.state === 'running') BO[k](); }, dat: (k, v) => { tt[k] = v; if (k === 'nhac' && !v) { clearInterval(hen); hen = 0; goc = -1; } mo(); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && im) im.pause(); if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+  window.A = { mo, tt, trangThai: () => ac ? ac.state : 'chưa mở', keu: k => { if (tt.tieng && ac && ac.state === 'running') BO[k](); }, dat: (k, v) => { tt[k] = v; if (k === 'nhac' && !v) { clearInterval(hen); hen = 0; goc = -1; } mo(); } };
 })();

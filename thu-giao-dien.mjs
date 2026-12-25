@@ -82,7 +82,7 @@ await mo('dienthoai', 9472, 375, 720, async t => {
 
 await mo('ip12', 9475, 390, 664, async t => { // iPhone 12 trong Safari (đã trừ thanh địa chỉ), nhạc Giáng sinh phải chạy
   await t.anh('1-dau'); const S = vuonLon(); S.lv = 9; await t.nap(S); await t.nut('Nhận quà'); await t.bam(0); await t.cho(2500);
-  t.dung(await t.js('!!window.A&&A.tt.nhac'), 'nhạc nền bật'); await t.anh('2-vuon');
+  t.dung(await t.js('!!window.A&&A.tt.nhac'), 'nhạc nền bật'); await t.vuot([await t.tam(1), await t.tam(1)]); await t.cho(500); t.dung(await t.js('A.trangThai()') === 'running', 'chạm tay phải mở được âm thanh: ' + await t.js('A.trangThai()')); await t.anh('2-vuon');
   const r = await t.js(`(()=>{const a=document.getElementById('chan').getBoundingClientRect(),b=document.getElementById('dau').getBoundingClientRect();return [a.bottom,b.top,innerHeight]})()`);
   t.dung(r[0] <= r[2] + 1 && r[1] >= 0, 'đầu và chân nằm trong màn hình ' + r);
   await t.nut('Cài đặt'); await t.anh('3-cai');
