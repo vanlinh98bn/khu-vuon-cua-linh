@@ -24,7 +24,7 @@ function anh(s, cam, w, h, q, N = 28) {
   const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), d = x.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const o = ((H - 1 - y) * W + i) * 4, m = (y * W + i) * 4, al = tong[o + 3]; if (al) { for (let c = 0; c < 3; c++) d.data[m + c] = tong[o + c] / al * 255; d.data[m + 3] = al / N; } }
   x.putImageData(d, 0, 0); const c = document.createElement('canvas'); c.width = w; c.height = h; const z = c.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(t, 0, 0, w, h);
-  if (s.userData.mo) { const g = z.createLinearGradient(0, 0, w, 0); [[0, 0], [.17, 1], [.79, 1], [1, 0]].forEach(([a, b]) => g.addColorStop(a, `rgba(0,0,0,${b})`)); z.globalCompositeOperation = 'destination-in'; z.fillStyle = g; z.fillRect(0, 0, w, h); } // bóng tan dần ở hai mép ô
+  if (s.userData.mo) { const g = z.createLinearGradient(0, 0, w, 0); (s.userData.mo === 2 ? [[0, 0], [.06, 1], [.93, 1], [1, 0]] : [[0, 0], [.17, 1], [.79, 1], [1, 0]]).forEach(([a, b]) => g.addColorStop(a, `rgba(0,0,0,${b})`)); z.globalCompositeOperation = 'destination-in'; z.fillStyle = g; z.fillRect(0, 0, w, h); } // bóng tan dần ở hai mép ô
   s.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isDirectionalLight) o.dispose(); }); return c.toDataURL('image/webp', q);
 }
 const NG = .24; // góc nhìn từ trên xuống
@@ -33,11 +33,23 @@ const { sin, cos } = Math;
 window.VE = {
   cay(id, f) { const g = M.duncay(id, f), che = M.chau(1, new T.MeshBasicMaterial({ colorWrite: false })), bong = M.chau(1, new T.ShadowMaterial({ opacity: .42, depthFunc: T.LessEqualDepth })); che.traverse(o => { o.renderOrder = -1; o.userData.kbong = 1; }); bong.traverse(o => { o.renderOrder = 2; o.userData.kbong = 1; }); const s = canh(new T.Group().add(g, che, bong)); return anh(s, camCay(), 400, 560, .86); },
   chau(cap) { M.gieo(5); const san = new T.Mesh(new T.PlaneGeometry(3.7, 2.7), new T.ShadowMaterial({ opacity: .45 })); san.rotation.x = -Math.PI / 2; const s = canh(new T.Group().add(M.chau(cap), san)); s.userData.mo = 1; return anh(s, camCay(), 400, 560, .88); },
+  async cong() { // dải ngang các khung vỗ cánh, mỗi khung 400 x 280
+    const W = 400, H = 280, k = document.createElement('canvas'); k.width = W * M.KHUNG; k.height = H; const x = k.getContext('2d');
+    for (let i = 0; i < M.KHUNG; i++) { const g = M.duncong(i); g.rotation.set(.1, -.3, 0); g.scale.setScalar(.5); g.position.set(.72, 1.58, 0); const w = new T.Group().add(g), c = new T.OrthographicCamera(-1.75, 1.75, 1.225, -1.225, .1, 40); c.position.set(0, 1.8 + Math.sin(.2) * 12, Math.cos(.2) * 12); c.lookAt(0, 1.8, 0); const b = new Image(); b.src = anh(canh(w), c, W, H, 1, 14); await b.decode(); x.drawImage(b, i * W, 0); }
+    return k.toDataURL('image/webp', .88);
+  },
+  may(id) { const g = M.dunmay(id), san = new T.Mesh(new T.PlaneGeometry(4.8, 2.7), new T.ShadowMaterial({ opacity: .4 })); san.rotation.x = -Math.PI / 2; const s = canh(new T.Group().add(g, san)); s.userData.mo = 2; const c = camCay(); c.left = -2.4; c.right = 2.4; c.updateProjectionMatrix(); return anh(s, c, 520, 560, .9); },
   vat(id, px = 240) { const g = M.dunvat(id); g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g, true), c = b.getCenter(new T.Vector3()); g.position.sub(c); g.position.y += 1.8; const w = new T.Group().add(g), a = .3, h = b.getSize(new T.Vector3()), R = Math.max(h.x, h.y * cos(a) + h.z * sin(a)) / 2 * 1.04, cam = new T.OrthographicCamera(-R, R, R, -R, .1, 40); cam.position.set(0, 1.8 + sin(a) * 12, cos(a) * 12); cam.lookAt(0, 1.8, 0); return anh(canh(w), cam, px, px, .9); },
-  ke() { // tấm ván kệ, nhìn cùng góc với chậu
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#7a5638'; x.fillRect(0, 0, 2048, 512);
-    for (let i = 0; i < 900; i++) { const y = Math.random() * 512, a = Math.random() * 7, b = 2 + Math.random() * 7; x.strokeStyle = Math.random() > .5 ? `rgba(40,22,10,${Math.random() * .22})` : `rgba(214,168,118,${Math.random() * .16})`; x.lineWidth = .5 + Math.random() * 2.4; x.beginPath(); for (let k = 0; k <= 2048; k += 32) x.lineTo(k, y + Math.sin(k / 260 + a) * b + Math.sin(k / 90 + a * 3) * b * .2); x.stroke(); }
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshPhysicalMaterial({ map: t, roughness: .62, bumpMap: t, bumpScale: 2 });
+  trang(cho, id) { // đồ trang trí: mỗi chỗ một khung hình riêng
+    const g = M.duntrang(cho, id), [w, h, y, px, py] = { tran: [22, 2.6, -1.2, 1320, 156], cot: [1.6, 8, 0, 128, 640], dat: [12, 3.7, 1.72, 960, 296] }[cho], a = cho === 'dat' ? .16 : 0, c = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 40); c.position.set(0, y + sin(a) * 12, cos(a) * 12); c.lookAt(0, y, 0);
+    if (cho === 'dat') { const san = new T.Mesh(new T.PlaneGeometry(12, 3), new T.ShadowMaterial({ opacity: .35 })); san.rotation.x = -Math.PI / 2; g.add(san); }
+    return anh(canh(g), c, px, py, .86, 20);
+  },
+  ke(kieu) { // tấm ván kệ, nhìn cùng góc với chậu
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); const [nen, dam, sang] = { trang: ['#e9e5da', '90,84,70', '255,255,255'], xanh: ['#5d7a5c', '20,40,26', '190,214,180'], da: ['#27403b', '110,112,120', '255,255,255'] }[kieu] || ['#7a5638', '40,22,10', '214,168,118']; x.fillStyle = nen; x.fillRect(0, 0, 2048, 512);
+    if (kieu === 'da') for (let i = 0; i < 46; i++) { let X = Math.random() * 2048, Y = Math.random() * 512; for (let k = 0; k < 60; k++) { const a = X + 6 + Math.random() * 18, b = Y + (Math.random() - .47) * 22; x.strokeStyle = `rgba(214,228,216,${.12 + Math.random() * .45})`; x.lineWidth = 1 + Math.random() * 4; x.beginPath(); x.moveTo(X, Y); x.lineTo(a, b); x.stroke(); X = a; Y = b; } } else
+    for (let i = 0; i < 900; i++) { const y = Math.random() * 512, a = Math.random() * 7, b = 2 + Math.random() * 7; x.strokeStyle = Math.random() > .5 ? `rgba(${dam},${Math.random() * .22})` : `rgba(${sang},${Math.random() * .16})`; x.lineWidth = .5 + Math.random() * 2.4; x.beginPath(); for (let k = 0; k <= 2048; k += 32) x.lineTo(k, y + Math.sin(k / 260 + a) * b + Math.sin(k / 90 + a * 3) * b * .2); x.stroke(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.MeshPhysicalMaterial({ map: t, roughness: kieu === 'da' ? .2 : .62, clearcoat: kieu === 'da' ? .8 : 0, bumpMap: kieu === 'da' ? null : t, bumpScale: 2 });
     const van = new T.Mesh(new T.BoxGeometry(22, .34, 2.7), m); van.position.y = -.17; const s = canh(new T.Group().add(van)); const cam = new T.OrthographicCamera(-11, 11, .55, -.75, .1, 40); cam.position.set(0, sin(NG) * 12, cos(NG) * 12); cam.lookAt(0, 0, 0); return anh(s, cam, 1320, 78, .9);
   },
   troi(v) { // biển mây và núi, tính theo tia
