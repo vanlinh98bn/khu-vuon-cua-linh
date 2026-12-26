@@ -338,9 +338,9 @@
   L.taoNgay(S, ngay()); xong();
   if (q) mo('Quà hôm nay', `<div class="mung"><div class="luoi"><div class="o">${hinh('xu')}${so(q.xu)} xu</div><div class="o">${hinh('bon')}${q.bon} phân bón</div></div><button class="nutc" data-dong>Nhận quà</button></div>`);
   // Báo một lần cho vườn cũ: game vừa có thêm nội dung
-  const DOT = KHOA + '-dot', DOTMOI = '4'; let dot; try { dot = localStorage.getItem(DOT); localStorage.setItem(DOT, DOTMOI); } catch (e) { dot = DOTMOI; }
+  const DOT = KHOA + '-dot', DOTMOI = '5'; let dot; try { dot = localStorage.getItem(DOT); localStorage.setItem(DOT, DOTMOI); } catch (e) { dot = DOTMOI; }
   if (cu && dot !== DOTMOI) {
-    const h = () => mo('Vườn có chuồng trại', `<div class="mung"><div class="luoi">${Object.values(L.NUOI).map(n => `<div class="o">${T.anhCon(n.id, 0, 'be')}${n.ten}<small>${S.lv >= n.lv ? 'Nuôi được ngay' : 'Mở ở cấp ' + n.lv}</small></div>`).join('')}</div><p>Bấm nút Chuồng để đón con vật về, cho ăn, nhặt trứng, vắt sữa, xén lông. Trong lúc cây lớn, chậu nào hiện bình tưới, kéo hoặc xẻng thì chạm để cây chín sớm hơn. Mỗi ngày còn có ba việc nhỏ, xem ở ô Việc cần làm.</p><br><button class="nutc" data-dong>Vào vườn</button></div>`);
+    const h = () => mo('Chuồng trại đã xây lại', `<div class="mung"><div class="luoi">${Object.values(L.NUOI).map(n => `<div class="o">${T.anhCon(n.id, 0, 'be')}${n.ten}<small>${S.lv >= n.lv ? 'Nuôi được ngay' : 'Mở ở cấp ' + n.lv}</small></div>`).join('')}</div><p>Mỗi loài giờ có một chuồng riêng và nuôi được nhiều con hơn. Bấm nút Chuồng để mua thêm, cho ăn và thu sản phẩm ngay tại từng chuồng. Muốn làm nhanh thì bấm Cho ăn hết hoặc Thu hết.</p><br><button class="nutc" data-dong>Vào vườn</button></div>`);
     if ($('hop').hidden) h(); else hangMung.push(h);
   }
   if (!cu) bao('Chạm vào chậu để trồng dâu tây');

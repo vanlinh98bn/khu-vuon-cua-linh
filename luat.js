@@ -142,12 +142,12 @@
   mon('gtet', 'Hộp quà Tết', 'goi', Math.max(MON.snhan.lv, MON.smo.lv), 120, { snhan: 1, smo: 1, tracuc: 1 }, Math.round((MON.snhan.ban + MON.smo.ban + 275) * 1.25), '#a3262a');
   // Vật nuôi: ăn một bữa (chọn một trong các thức ăn), sau t giây thì cho sản phẩm. Không ăn thì chỉ ngừng cho, không ốm không chết.
   const NUOI = {
-    ga: { ten: 'Gà', lv: 6, gia: 120, max: 4, an: { lua: 2, ngo: 1 }, t: 150, sp: 'trungga', cach: 'nhat', con: 'gacon', goi: 'Gà con' },
-    vit: { ten: 'Vịt', lv: 12, gia: 300, max: 4, an: { lua: 3, ocsen: 1 }, t: 180, sp: 'trungvit', cach: 'nhat', con: 'vitcon', goi: 'Vịt con' },
-    tho: { ten: 'Thỏ', lv: 16, gia: 550, max: 3, an: { carot: 4, bapcai: 2 }, t: 210, sp: 'longtho', cach: 'chai', goi: 'Thỏ con' },
-    bo: { ten: 'Bò sữa', lv: 22, gia: 1400, max: 3, an: { ngo: 4, khoailang: 1 }, t: 270, sp: 'sua', cach: 'vat', goi: 'Bê con' },
-    cuu: { ten: 'Cừu', lv: 30, gia: 2800, max: 3, an: { cucai: 6, xalach: 1 }, t: 330, sp: 'len', cach: 'xen', goi: 'Cừu con' },
-    de: { ten: 'Dê', lv: 40, gia: 5000, max: 3, an: { bapcai: 6, xalach: 1, daubap: 1 }, t: 360, sp: 'suade', cach: 'vat', goi: 'Dê con' },
+    ga: { ten: 'Gà', lv: 6, gia: 120, max: 12, an: { lua: 2, ngo: 1 }, t: 150, sp: 'trungga', cach: 'nhat', con: 'gacon', goi: 'Gà con' },
+    vit: { ten: 'Vịt', lv: 12, gia: 300, max: 10, an: { lua: 3, ocsen: 1 }, t: 180, sp: 'trungvit', cach: 'nhat', con: 'vitcon', goi: 'Vịt con' },
+    tho: { ten: 'Thỏ', lv: 16, gia: 550, max: 10, an: { carot: 4, bapcai: 2 }, t: 210, sp: 'longtho', cach: 'chai', goi: 'Thỏ con' },
+    bo: { ten: 'Bò sữa', lv: 22, gia: 1400, max: 6, an: { ngo: 4, khoailang: 1 }, t: 270, sp: 'sua', cach: 'vat', goi: 'Bê con' },
+    cuu: { ten: 'Cừu', lv: 30, gia: 2800, max: 8, an: { cucai: 6, xalach: 1 }, t: 330, sp: 'len', cach: 'xen', goi: 'Cừu con' },
+    de: { ten: 'Dê', lv: 40, gia: 5000, max: 8, an: { bapcai: 6, xalach: 1, daubap: 1 }, t: 360, sp: 'suade', cach: 'vat', goi: 'Dê con' },
   };
   for (const k in NUOI) NUOI[k].id = k;
   const SP = {}; [['trungga', 'Trứng gà', 'ga', 24], ['trungvit', 'Trứng vịt', 'vit', 40], ['longtho', 'Lông thỏ', 'tho', 62], ['sua', 'Sữa bò', 'bo', 120], ['len', 'Len cừu', 'cuu', 175], ['suade', 'Sữa dê', 'de', 240]].forEach(([id, ten, nuoi, ban]) => SP[id] = { id, ten, nuoi, ban, xp: Math.round(ban / 3), lv: NUOI[nuoi].lv });
@@ -300,9 +300,9 @@
 
   // ---- Chuồng trại
   const tenSach = t => String(t || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
-  const TENHAY = { ga: ['Mơ', 'Nắng', 'Mận', 'Thóc'], vit: ['Bông', 'Sương', 'Mây', 'Lội'], tho: ['Nâu', 'Hạt Dẻ', 'Cốm'], bo: ['Sao', 'Đốm', 'Mộc'], cuu: ['Bông Gòn', 'Kem', 'Tuyết'], de: ['Quế', 'Gừng', 'Mật'] };
+  const TENHAY = { ga: ['Mơ', 'Nắng', 'Mận', 'Thóc', 'Đào', 'Rơm', 'Cúc', 'Ngô', 'Mít', 'Bưởi', 'Hồng', 'Lúa'], vit: ['Bông', 'Sương', 'Mây', 'Lội', 'Sen', 'Bèo', 'Súng', 'Mưa', 'Gió', 'Lau'], tho: ['Nâu', 'Hạt Dẻ', 'Cốm', 'Mochi', 'Bơ', 'Nhung', 'Cà Rốt', 'Sóc', 'Mướt', 'Vừng'], bo: ['Sao', 'Đốm', 'Mộc', 'Sữa', 'Vá', 'Nghé'], cuu: ['Bông Gòn', 'Kem', 'Tuyết', 'Xoăn', 'Len', 'Bánh Bao', 'Mỡ', 'Gạo'], de: ['Quế', 'Gừng', 'Mật', 'Núi', 'Đá', 'Hồi', 'Nghệ', 'Sung'] };
   const dem1 = (S, l) => S.nuoi.filter(a => a.l === l).length;
-  const giaNuoi = (S, l) => Math.round(NUOI[l].gia * Math.pow(1.6, dem1(S, l)));
+  const giaNuoi = (S, l) => Math.round(NUOI[l].gia * (1 + .3 * dem1(S, l)) / 10) * 10;
   const themCon = (S, l, lon) => { const co1 = S.nuoi.map(a => a.ten), a = { l, ten: TENHAY[l].find(t => !co1.includes(t)) || NUOI[l].ten, than: 0, t0: 0, t1: 0, lon, ve: 0 }; S.nuoi.push(a); return a; };
   function muaNuoi(S, l) {
     const n = NUOI[l]; if (!n) return 'Không có con này';

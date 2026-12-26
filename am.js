@@ -1,6 +1,5 @@
 // Âm thanh tự tổng hợp, không dùng tệp có sẵn.
-// Nhạc nền ngày Tết: bốn bài tự soạn theo thang âm ngũ cung Việt, không chép bài có sẵn (các bài Tết quen thuộc còn bản quyền).
-// Tiếng đàn tranh, sáo trúc, đàn bầu và trống múa lân đều tổng hợp bằng mã.
+// Nhạc nền vui nhộn: các giai điệu dân gian và cổ điển đã hết bản quyền, phối cho mộc cầm, ukulele, chuông nhỏ và trứng lắc.
 (function () {
   let ac, ra, hen, on; const tt = { tieng: true, nhac: true };
   // iPhone: nút gạt im lặng tắt cả tiếng web. Khai báo là 'playback' (iOS 17 trở lên), máy cũ hơn thì phát kèm một tệp im lặng lặp lại.
@@ -36,79 +35,65 @@
   }
   const not = (f, t, d, to, kieu, f2) => notLuc(f, ac.currentTime + t, d, to, kieu, f2);
 
-  // ---- Bài hát. Nốt viết "tên+quãng/số phách"; hợp âm mỗi ô nhịp cách nhau bằng |, hai hợp âm trong một ô cách bằng dấu phẩy
-  // dan: nhạc cụ chính; trong: 2 trống múa lân dồn, 1 trống nhẹ, 0 không trống
+  // ---- Bài hát. Nốt viết "tên+quãng/số phách", R là nghỉ; hợp âm mỗi ô nhịp cách nhau bằng |, hai hợp âm trong một ô cách bằng dấu phẩy. dau: số phách lấy đà
   const BAI = [
-    { ten: 'Đón xuân', phach: .27, o: 4, dan: 'tranh', trong: 1,
-      giai: 'G4/1 A4/.5 G4/.5 E4/1 G4/1 A4/1 C5/1 A4/2 C5/1 D5/.5 C5/.5 A4/1 G4/1 E4/1 G4/1 D4/2 G4/1 A4/.5 G4/.5 E4/1 G4/1 A4/1 C5/1 D5/2 E5/1 D5/.5 C5/.5 A4/1 C5/1 G4/4 '
-        + 'E5/1 E5/.5 D5/.5 C5/1 D5/1 E5/1 G5/1 E5/2 D5/1 D5/.5 C5/.5 A4/1 C5/1 D5/4 E5/1 D5/.5 C5/.5 D5/1 A4/1 C5/1 A4/1 G4/2 E4/1 G4/.5 A4/.5 D4/1 E4/1 C4/4',
-      hoa: 'C|Am|C|G|C|Am|Am|G|C|C|G|G|C|Am|G|C' },
-    { ten: 'Chợ hoa ngày Tết', phach: .42, o: 4, dan: 'sao', trong: 0,
-      giai: 'D5/1.5 E5/.5 D5/1 B4/1 A4/1 B4/1 G4/2 E4/1 G4/1 A4/1 B4/1 A4/4 D5/1.5 E5/.5 G5/1 E5/1 D5/1 B4/1 A4/2 G4/1 A4/.5 B4/.5 A4/1 E4/1 G4/4 '
-        + 'E5/1.5 D5/.5 B4/1 D5/1 E5/1 G5/1 D5/2 B4/1 D5/.5 B4/.5 A4/1 E4/1 G4/4',
-      hoa: 'G|G|Em|D|G|D|Em|G|Em|G|Em|G' },
-    { ten: 'Múa lân', phach: .24, o: 4, dan: 'tranh', trong: 2,
-      giai: 'D5/1 D5/.5 C5/.5 A4/1 C5/1 D5/1 F5/1 D5/2 C5/1 C5/.5 A4/.5 G4/1 A4/1 C5/1 A4/1 G4/2 F4/1 G4/.5 A4/.5 C5/1 A4/1 G4/1 A4/1 F4/2 D4/1 F4/1 G4/.5 A4/.5 G4/1 A4/4 '
-        + 'D5/1 D5/.5 C5/.5 A4/1 C5/1 D5/1 F5/1 D5/2 D5/1 F5/.5 G5/.5 F5/1 D5/1 C5/1 D5/1 A4/2 C5/1 A4/.5 G4/.5 F4/1 G4/1 A4/1 G4/1 F4/2 D4/1 F4/.5 G4/.5 A4/1 C5/1 D5/4',
-      hoa: 'Dm|Dm|C|C|F|F|Dm|Am|Dm|Dm|Dm|Am|C|F|Dm|Dm' },
-    { ten: 'Đêm giao thừa', phach: .5, o: 4, dan: 'bau', trong: 0,
-      giai: 'C5/2 D5/1 C5/1 A4/3 G4/1 F4/1 G4/1 A4/1 C5/1 G4/4 A4/2 C5/1 D5/1 F5/2 D5/2 C5/1 D5/.5 C5/.5 A4/1 G4/1 F4/4',
-      hoa: 'F|F|Dm|C|F|Dm|C|F' },
+    { ten: 'Skip to My Lou', phach: .46, giai: 'E5/1 C5/1 E5/.5 E5/.5 G5/1 D5/1 B4/1 D5/.5 D5/.5 F5/1 E5/1 C5/1 E5/.5 E5/.5 G5/1 D5/1 E5/.5 F5/.5 E5/.5 D5/.5 C5/1 '
+        + 'E5/.5 E5/.5 C5/.5 C5/.5 E5/.5 E5/.5 G5/1 D5/.5 D5/.5 B4/.5 B4/.5 D5/.5 D5/.5 F5/1 E5/.5 E5/.5 C5/.5 C5/.5 E5/.5 E5/.5 G5/1 D5/1 E5/.5 F5/.5 E5/.5 D5/.5 C5/1',
+      hoa: 'C|G|C|G,C|C|G|C|G,C' },
+    { ten: 'When the Saints', phach: .4, dau: 3, giai: 'C4/1 E4/1 F4/1 G4/4 R/1 C4/1 E4/1 F4/1 G4/4 R/1 C4/1 E4/1 F4/1 G4/2 E4/2 C4/2 E4/2 D4/4 R/1 E4/1 E4/1 D4/1 C4/3 C4/1 E4/2 G4/1 G4/1 F4/4 R/2 E4/1 F4/1 G4/2 E4/2 C4/2 D4/2 C4/4',
+      hoa: 'C|C|C|C|C|C|G|G|C|C|F|F|C|C,G|C' },
+    { ten: 'Cancan', phach: .4, giai: 'C5/2 C5/2 D5/.5 F5/.5 E5/.5 D5/.5 G5/1 G5/1 G5/.5 A5/.5 E5/.5 F5/.5 D5/1 D5/1 D5/.5 F5/.5 E5/.5 D5/.5 C5/.5 C6/.5 B5/.5 A5/.5 G5/.5 F5/.5 E5/.5 D5/.5 C5/2 '
+        + 'D5/.5 F5/.5 E5/.5 D5/.5 G5/1 G5/1 G5/.5 A5/.5 E5/.5 F5/.5 D5/1 D5/1 D5/.5 F5/.5 E5/.5 D5/.5 C5/.5 G5/.5 D5/.5 E5/.5 C5/4',
+      hoa: 'C|G|C,G|G,C|G,C|G|C,G|G,C|C' },
+    { ten: 'Kìa con bướm vàng', phach: .44, giai: 'C5/1 D5/1 E5/1 C5/1 C5/1 D5/1 E5/1 C5/1 E5/1 F5/1 G5/2 E5/1 F5/1 G5/2 G5/.5 A5/.5 G5/.5 F5/.5 E5/1 C5/1 G5/.5 A5/.5 G5/.5 F5/.5 E5/1 C5/1 C5/1 G4/1 C5/2 C5/1 G4/1 C5/2',
+      hoa: 'C|C|C|C|C|C|C,G|C' },
   ];
-  const BAC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = m => 440 * 2 ** ((m - 69) / 12);
-  const so = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return BAC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; };
-  const KIEU = { '': [0, 7, 12, 16], m: [0, 7, 12, 15] };
-  for (const b of BAI) { // dựng sẵn danh sách nốt theo phách
-    const ev = []; let t = 0;
-    for (const tk of b.giai.split(' ')) { const [n, d] = tk.split('/'); ev.push({ t, f: hz(so(n)), d: +d }); t += +d; }
-    let tc = b.dau || 0;
-    for (const o of b.hoa.split('|')) { const cs = o.split(','), l = b.o / cs.length; cs.forEach((c, i) => { const m = /^([A-G])(m)?$/.exec(c); let g = BAC[m[1]] + 48; if (g > 52) g -= 12; ev.push({ t: tc + i * l, g, k: KIEU[m[2] || ''], d: l }); }); tc += b.o; }
-    ev.sort((a, c) => a.t - c.t); b.ev = ev; b.het = Math.max(t, tc) + 3; // nghỉ một chút trước bài sau
+  const BAC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = m => 440 * 2 ** ((m - 69) / 12), so = s => BAC[s[0]] + (+s[1] + 1) * 12;
+  const THE = { C: [60, 64, 67, 72], F: [60, 65, 69, 72], G: [59, 62, 67, 71] }, TRAM = { C: [48, 43], F: [41, 48], G: [43, 50] }; // thế bấm ukulele; nốt trầm phách 1 và phách 3
+  for (const b of BAI) { // chơi hai lượt: lượt đầu mộc cầm, lượt sau ukulele kèm chuông nhỏ
+    const ev = [], dau = b.dau || 0, o = b.hoa.split('|'), dai = o.length * 4; const ds = b.giai.split(' ').map(x => x.split('/'));
+    for (let l = 0; l < 2; l++) {
+      let t = l * dai; for (const [n, d] of ds) { if (n !== 'R') ev.push({ t, m: so(n), d: +d, l }); t += +d; }
+      o.forEach((h, i) => { const cs = h.split(','), t0 = dau + l * dai + i * 4; for (let p = 0; p < 4; p++) { if (l && i === o.length - 1 && p > 1) break; const c = cs[cs.length > 1 && p > 1 ? 1 : 0]; ev.push(p % 2 ? { t: t0 + p, h: THE[c] } : { t: t0 + p, g: TRAM[c][cs.length > 1 ? 0 : p / 2] }); } });
+    }
+    ev.sort((a, c) => a.t - c.t); b.ev = ev; b.het = dau + 2 * dai + 2;
   }
-  function rung(o, f, s, d, tre, sau) { // ngón rung: sau một lúc cao độ mới lay nhẹ
-    const l = ac.createOscillator(), v = ac.createGain(); l.frequency.value = 5.4; v.gain.setValueAtTime(0, s); v.gain.setValueAtTime(0, s + tre); v.gain.linearRampToValueAtTime(f * sau, s + tre + .18); l.connect(v); v.connect(o.frequency); l.start(s); l.stop(s + d);
+  let kenh; const dayDan = new Map();
+  function loaNhac() { // nhạc nền đi riêng một đường: bớt chói, thêm chút vang nhẹ
+    if (kenh && kenh.context === ac) return kenh; dayDan.clear(); kenh = ac.createGain(); kenh.gain.value = .75;
+    const l = ac.createBiquadFilter(), tr = ac.createDelay(.5), v = ac.createGain(), l2 = ac.createBiquadFilter(); l.type = l2.type = 'lowpass'; l.frequency.value = 5200; l2.frequency.value = 1800; tr.delayTime.value = .11; v.gain.value = .16;
+    kenh.connect(l); l.connect(ra); l.connect(l2); l2.connect(tr); tr.connect(v); v.connect(ra); return kenh;
   }
-  const DAN = {
-    tranh(f, s, d, to = .1) { // đàn tranh: tiếng gảy dây sắt, sáng rồi tối dần, nhấn dây ở nốt dài
-      const dai = Math.max(.9, d * 1.6), o = ac.createOscillator(), l = ac.createBiquadFilter(), v = ac.createGain(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f * 1.012, s); o.frequency.exponentialRampToValueAtTime(f, s + .05); if (d > .45) rung(o, f, s, dai, .22, .009);
-      l.type = 'lowpass'; l.Q.value = 1; l.frequency.setValueAtTime(Math.min(9000, f * 9), s); l.frequency.exponentialRampToValueAtTime(f * 1.6, s + dai * .6);
-      v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(to, s + .004); v.gain.exponentialRampToValueAtTime(to * .3, s + .18); v.gain.exponentialRampToValueAtTime(.0001, s + dai);
-      o.connect(l); l.connect(v); v.connect(ra); o.start(s); o.stop(s + dai + .05);
-    },
-    sao(f, s, d) { // sáo trúc: hơi vào mềm, láy từ dưới lên, ngân có rung
-      const dai = d * .96 + .06;
-      for (const [k, to] of [[1, .1], [2, .022], [3, .008]]) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.setValueAtTime(f * k * .965, s); o.frequency.exponentialRampToValueAtTime(f * k, s + .07); if (d > .4) rung(o, f * k, s, dai, .2, .008); v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(to, s + .06); v.gain.setValueAtTime(to, s + dai * .7); v.gain.linearRampToValueAtTime(0, s + dai); o.connect(v); v.connect(ra); o.start(s); o.stop(s + dai + .05); }
-      gio(s, .07, f * 2, .018);
-    },
-    bau(f, s, d) { // đàn bầu: một dây, uốn cần nên nốt trượt vào, ngân dài
-      const dai = Math.max(1, d * 1.25);
-      for (const [k, to] of [[1, .12], [2, .025]]) { const o = ac.createOscillator(), v = ac.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f * k * .944, s); o.frequency.exponentialRampToValueAtTime(f * k, s + .13); rung(o, f * k, s, dai, .25, .014); v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(to, s + .015); v.gain.exponentialRampToValueAtTime(to * .45, s + dai * .6); v.gain.exponentialRampToValueAtTime(.0001, s + dai); o.connect(v); v.connect(ra); o.start(s); o.stop(s + dai + .05); }
-    },
-  };
-  function gio(s, d, f, to, loai = 'bandpass') { // nhiễu ngắn: hơi sáo, dùi gõ, chập chõa
-    const x = ac.createBufferSource(), l = ac.createBiquadFilter(), v = ac.createGain(); x.buffer = on; l.type = loai; l.frequency.value = f;
-    v.gain.setValueAtTime(to, s); v.gain.exponentialRampToValueAtTime(.0001, s + Math.min(.115, d)); x.connect(l); l.connect(v); v.connect(ra); x.start(s);
+  function gay(m, s, to, dai = 1.3) { // ukulele: mô phỏng sợi dây rung (Karplus-Strong), dựng một lần cho mỗi nốt
+    const f = hz(m), sr = ac.sampleRate, N = Math.round(sr / f - .5); let b = dayDan.get(m);
+    if (!b) {
+      const n = sr * 1.4 | 0; b = ac.createBuffer(1, n, sr); const x = b.getChannelData(0); let tb = 0, a = 0; for (let i = 0; i < N; i++) { a = a * .55 + (Math.random() * 2 - 1) * .45; x[i] = a; tb += a / N; } let max = 0; for (let i = 0; i < N; i++) { x[i] -= tb; max = Math.max(max, Math.abs(x[i])); } for (let i = 0; i < N; i++) x[i] /= max;
+      const g = .001 ** (1 / (f * 1.5)); for (let i = N; i < n; i++) x[i] = g * .5 * (x[i - N] + (i > N ? x[i - N - 1] : 0)); dayDan.set(m, b);
+    }
+    const q = ac.createBufferSource(), v = ac.createGain(); q.buffer = b; q.playbackRate.value = f * (N + .5) / sr; v.gain.setValueAtTime(to, s); v.gain.setValueAtTime(to, s + dai * .6); v.gain.linearRampToValueAtTime(0, s + dai); q.connect(v); v.connect(loaNhac()); q.start(s); q.stop(s + dai);
   }
-  const tung = (s, to) => { notLuc(170, s, .3, to, 'sine', 62); notLuc(330, s, .09, to * .35, 'triangle', 180); gio(s, .03, 900, to * .5); }; // giữa mặt trống
-  const cac = (s, to) => { notLuc(1150, s, .05, to, 'triangle', 820); gio(s, .025, 3200, to); }; // vành trống
-  const chap = (s, to) => { gio(s, .115, 6500, to, 'highpass'); notLuc(2950, s, .3, to * .22); }; // chập chõa
-  // Mỗi ô nhịp 4 phách: [phách, tiếng, độ mạnh]
-  const NHIPTRONG = { 1: [[0, tung, .1], [1, cac, .035], [2, tung, .07], [2.5, cac, .03], [3, cac, .035]], 2: [[0, tung, .16], [.5, cac, .05], [1, tung, .11], [1.5, tung, .09], [2, tung, .16], [2.5, cac, .05], [3, cac, .06], [3.5, cac, .05], [0, chap, .05], [2, chap, .035]] };
+  function go(f, s, to, dai) { // một âm sin gõ rồi tắt dần
+    const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = f; v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(to, s + .004); v.gain.exponentialRampToValueAtTime(.0001, s + dai); o.connect(v); v.connect(loaNhac()); o.start(s); o.stop(s + dai + .02);
+  }
+  const mocCam = (m, s, to) => { const f = hz(m); go(f, s, to, .55); go(f * 4, s, to * .16, .12); }, chuong = (m, s, to) => { const f = hz(m + 12); go(f, s, to, .8); go(f * 2.76, s, to * .12, .15); };
+  const lac = (s, to) => { const x = ac.createBufferSource(), l = ac.createBiquadFilter(), v = ac.createGain(); x.buffer = on; l.type = 'highpass'; l.frequency.value = 4200; v.gain.setValueAtTime(to, s); v.gain.exponentialRampToValueAtTime(.0001, s + .05); x.connect(l); l.connect(v); v.connect(loaNhac()); x.start(s); }; // trứng lắc
+  function danh(e, s, ph) {
+    if (e.m) { if (e.l) { gay(e.m, s, .3, Math.max(.5, Math.min(1.3, e.d * ph * 1.4))); chuong(e.m > 76 ? e.m - 12 : e.m, s, .035); } else mocCam(e.m, s, .2); }
+    else if (e.g) { go(hz(e.g), s, .2, ph * 1.3); go(hz(e.g) * 2, s, .05, ph * .8); }
+    else { e.h.forEach((m, j) => gay(m, s + j * .011, .085, .42)); lac(s, .03); }
+  }
   let bai = Math.random() * BAI.length | 0, i = 0, goc = -1;
   function nhac() {
     if (!tt.nhac || document.hidden || ac.state !== 'running') return;
     const B = BAI[bai], ph = B.phach, now = ac.currentTime;
     if (goc < 0) { goc = now + .15; i = 0; }
     if (i < B.ev.length && goc + B.ev[i].t * ph < now - .3) goc = now + .1 - B.ev[i].t * ph; // vừa quay lại từ nền: chơi tiếp, không dồn nốt
-    while (i < B.ev.length && goc + B.ev[i].t * ph < now + .5) {
-      const e = B.ev[i++], s = goc + e.t * ph;
-      if (e.f) { DAN[B.dan](e.f, s, e.d * ph); continue; }
-      notLuc(hz(e.g), s, Math.min(e.d * ph, 1.6), .06, 'triangle'); // bè trầm và tiếng tranh rải nhẹ phía sau
-      e.k.forEach((k, j) => DAN.tranh(hz(e.g + 12 + k), s + j * ph * (B.dan === 'tranh' ? 1 : .5), ph, .022));
-      for (const [p, danh, to] of NHIPTRONG[B.trong] || []) danh(s + p * ph, to);
-    }
+    while (i < B.ev.length && goc + B.ev[i].t * ph < now + .5) { const e = B.ev[i++]; danh(e, goc + e.t * ph, ph); }
     if (i >= B.ev.length && now > goc + B.het * ph) { bai = (bai + 1) % BAI.length; goc = -1; }
+  }
+  async function thuNhac(k) { // dùng khi kiểm thử: dựng cả bài ra sóng âm để đo, không phát ra loa
+    const B = BAI[k], giu = [ac, ra, on, kenh]; ac = new OfflineAudioContext(1, 32000 * (B.het * B.phach + 1) | 0, 32000); ra = ac.createGain(); ra.gain.value = .6; ra.connect(ac.destination); on = ac.createBuffer(1, 3840, 32000); on.getChannelData(0).forEach((_, j, x) => { x[j] = Math.random() * 2 - 1; });
+    for (const e of B.ev) danh(e, .1 + e.t * B.phach, B.phach); const c = ac; [ac, ra, on, kenh] = giu; dayDan.clear(); return { ten: B.ten, phach: B.phach, ev: B.ev, x: (await c.startRendering()).getChannelData(0) };
   }
   function cat() { // tiếng liềm: nhiễu lướt qua bộ lọc
     const n = ac.sampleRate * .16 | 0, d = ac.createBuffer(1, n, ac.sampleRate), x = d.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
@@ -130,5 +115,5 @@
   };
   // iPhone tạm dừng âm thanh khi tắt màn hình hay có cuộc gọi: mở lại khi quay về
   document.addEventListener('visibilitychange', () => { if (document.hidden && im) im.pause(); if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  window.A = { mo, tt, trangThai: () => ac ? ac.state : 'chưa mở', keu: k => { if (tt.tieng && ac && ac.state === 'running') BO[k](); }, dat: (k, v) => { tt[k] = v; if (k === 'nhac' && !v) { clearInterval(hen); hen = 0; goc = -1; } mo(); } };
+  window.A = { mo, tt, thuNhac, trangThai: () => ac ? ac.state : 'chưa mở', keu: k => { if (tt.tieng && ac && ac.state === 'running') BO[k](); }, dat: (k, v) => { tt[k] = v; if (k === 'nhac' && !v) { clearInterval(hen); hen = 0; goc = -1; } mo(); } };
 })();
