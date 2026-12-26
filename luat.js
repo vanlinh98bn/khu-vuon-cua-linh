@@ -72,6 +72,7 @@
   const MAY = {
     ep: { ten: 'Quầy nước ép', lv: 3 }, lo: { ten: 'Lò bánh', lv: 5 }, hoa: { ten: 'Bàn cắm hoa', lv: 7 },
     con: { ten: 'Nhà côn trùng', lv: 10 }, say: { ten: 'Lò sấy', lv: 30 }, goi: { ten: 'Xưởng đóng gói', lv: 40 }, huong: { ten: 'Xưởng tinh dầu', lv: 50 },
+    len: { ten: 'Xưởng len', lv: 16, trai: 1 }, // đứng trong khu chuồng trại, không chiếm tầng kệ
   };
   const MON = {}, mon = (id, ten, may, lv, t, can, ban, mau) => MON[id] = { id, ten, may, lv, t, can, ban, mau, xp: Math.round(ban / 2.2) };
   mon('epdau', 'Nước ép dâu', 'ep', 3, 25, { dau: 3 }, 16, '#f2506a');
@@ -139,16 +140,42 @@
   mon('nuochoadao', 'Nước hoa anh đào', 'huong', 58, 110, { anhdao: 4, hong: 2 }, 830, '#f3c0cc');
   for (const [id, ten, c, n] of [['skhoai', 'Khoai lang sấy', 'khoailang', 3], ['snhan', 'Long nhãn', 'nhan', 4], ['smo', 'Mơ sấy', 'mo', 3], ['smit', 'Mít sấy', 'mit', 2]]) mon(id, ten, 'say', CAY[c].lv, 95, { [c]: n }, Math.round(CAY[c].ban * n * 1.35), '#e0a04a');
   mon('gtet', 'Hộp quà Tết', 'goi', Math.max(MON.snhan.lv, MON.smo.lv), 120, { snhan: 1, smo: 1, tracuc: 1 }, Math.round((MON.snhan.ban + MON.smo.ban + 275) * 1.25), '#a3262a');
+  // Vật nuôi: ăn một bữa (chọn một trong các thức ăn), sau t giây thì cho sản phẩm. Không ăn thì chỉ ngừng cho, không ốm không chết.
+  const NUOI = {
+    ga: { ten: 'Gà', lv: 6, gia: 120, max: 4, an: { lua: 2, ngo: 1 }, t: 150, sp: 'trungga', cach: 'nhat', con: 'gacon', goi: 'Gà con' },
+    vit: { ten: 'Vịt', lv: 12, gia: 300, max: 4, an: { lua: 3, ocsen: 1 }, t: 180, sp: 'trungvit', cach: 'nhat', con: 'vitcon', goi: 'Vịt con' },
+    tho: { ten: 'Thỏ', lv: 16, gia: 550, max: 3, an: { carot: 4, bapcai: 2 }, t: 210, sp: 'longtho', cach: 'chai', goi: 'Thỏ con' },
+    bo: { ten: 'Bò sữa', lv: 22, gia: 1400, max: 3, an: { ngo: 4, khoailang: 1 }, t: 270, sp: 'sua', cach: 'vat', goi: 'Bê con' },
+    cuu: { ten: 'Cừu', lv: 30, gia: 2800, max: 3, an: { cucai: 6, xalach: 1 }, t: 330, sp: 'len', cach: 'xen', goi: 'Cừu con' },
+    de: { ten: 'Dê', lv: 40, gia: 5000, max: 3, an: { bapcai: 6, xalach: 1, daubap: 1 }, t: 360, sp: 'suade', cach: 'vat', goi: 'Dê con' },
+  };
+  for (const k in NUOI) NUOI[k].id = k;
+  const SP = {}; [['trungga', 'Trứng gà', 'ga', 24], ['trungvit', 'Trứng vịt', 'vit', 40], ['longtho', 'Lông thỏ', 'tho', 62], ['sua', 'Sữa bò', 'bo', 120], ['len', 'Len cừu', 'cuu', 175], ['suade', 'Sữa dê', 'de', 240]].forEach(([id, ten, nuoi, ban]) => SP[id] = { id, ten, nuoi, ban, xp: Math.round(ban / 3), lv: NUOI[nuoi].lv });
+  mon('bbonglan', 'Bánh bông lan', 'lo', 8, 55, { trungga: 2, lua: 1 }, 74, '#efcf7a');
+  mon('btrungmuoi', 'Bánh trứng muối', 'lo', 13, 70, { trungvit: 2, lua: 2 }, 126, '#d9983f');
+  mon('epsuadau', 'Sữa dâu', 'ep', 22, 75, { dau: 5, sua: 1 }, 180, '#f2b4bd');
+  mon('bflan', 'Bánh flan', 'lo', 23, 85, { trungga: 2, sua: 1 }, 225, '#f0c867');
+  mon('suabap', 'Sữa ngô', 'ep', 24, 80, { ngo: 3, sua: 1 }, 225, '#f3dc8a');
+  mon('bphomai', 'Bánh phô mai dê', 'lo', 40, 100, { suade: 1, trungga: 2, vietquat: 3 }, 430, '#f7ecc9');
+  mon('goilong', 'Gối lông thỏ', 'len', 16, 80, { longtho: 3 }, 250, '#cdbfae');
+  mon('khanlen', 'Khăn len', 'len', 30, 95, { len: 2 }, 470, '#a8483c');
+  mon('mulen', 'Mũ len', 'len', 31, 95, { len: 2, longtho: 1 }, 560, '#4f6d86');
   { const ds = Object.values(MON).sort((a, b) => a.lv - b.lv); for (const c of ds) { delete MON[c.id]; MON[c.id] = c; } }
 
   // Đồ trang trí: [mã, tên, chỗ đặt, cấp, giá]. Mỗi chỗ bày một món; mua rồi thì đổi qua lại thoải mái.
-  const CHO = { tran: 'Treo trên giàn', ke: 'Mặt kệ gỗ', cot: 'Cột giàn', dat: 'Dưới chân vườn' };
+  const CHO = { tran: 'Treo trên giàn', ke: 'Mặt kệ gỗ', cot: 'Cột giàn', dat: 'Góc sân vườn', nen: 'Nền trời', gio: 'Trong gió' };
   const TRANG = {}; [
     ['denday', 'Dây đèn vàng', 'tran', 3, 150], ['denlong', 'Đèn lồng Hội An', 'tran', 8, 600], ['chuonggio', 'Chuông gió tre', 'tran', 14, 1500], ['codao', 'Dây hoa anh đào', 'tran', 24, 6000], ['noel', 'Vòng lá Giáng sinh', 'tran', 5, 300],
     ['ketrang', 'Kệ sơn trắng', 'ke', 6, 400], ['kexanh', 'Kệ xanh rêu', 'ke', 12, 1200], ['keda', 'Kệ đá cẩm thạch', 'ke', 28, 9000],
     ['thuongxuan', 'Dây thường xuân', 'cot', 4, 250], ['hoagiaycot', 'Hoa giấy leo cột', 'cot', 16, 2200], ['hongleo', 'Hồng leo', 'cot', 26, 8000],
+    ['lieudo', 'Dây hoa Tết', 'tran', 2, 200], ['sao', 'Trăng sao đồng', 'tran', 10, 900], ['tudang', 'Giàn tử đằng', 'tran', 18, 3200],
+    ['ketre', 'Kệ tre', 'ke', 9, 700], ['keoc', 'Kệ óc chó nẹp đồng', 'ke', 18, 3000], ['kegach', 'Kệ gạch bông', 'ke', 22, 5500],
+    ['trauba', 'Trầu bà leo cột', 'cot', 7, 450], ['maicot', 'Mai vàng quấn cột', 'cot', 11, 1000], ['dencot', 'Đèn đồng thường xuân', 'cot', 21, 4500],
+    ['goctet', 'Góc Tết sum vầy', 'dat', 6, 500], ['bantra', 'Bàn trà dưới ô', 'dat', 15, 1800], ['vomhoa', 'Cổng vòm hoa hồng', 'dat', 24, 6500], ['hosen', 'Hồ sen cầu gỗ', 'dat', 28, 10000],
+    ['troi0', 'Sớm trên đỉnh mây', 'nen', 2, 150], ['troi1', 'Trưa trong', 'nen', 2, 150], ['troi2', 'Chiều hồng', 'nen', 2, 150], ['troi3', 'Hoàng hôn', 'nen', 2, 150], ['troi4', 'Đêm trăng', 'nen', 2, 150],
+    ['roidao', 'Cánh đào bay', 'gio', 4, 250], ['roimai', 'Cánh mai bay', 'gio', 4, 250], ['tuyet', 'Tuyết nhẹ', 'gio', 6, 400], ['domdom', 'Đom đóm', 'gio', 12, 1200],
     ['hangrao', 'Hàng rào trắng', 'dat', 5, 350], ['ghego', 'Ghế gỗ và bình tưới', 'dat', 10, 900], ['daiphun', 'Đài phun nước', 'dat', 20, 4000], ['xichdu', 'Xích đu hoa', 'dat', 32, 14000],
-  ].forEach(([id, ten, cho, lv, gia]) => TRANG[id] = { id, ten, cho, lv, gia });
+  ].sort((a, b) => a[3] - b[3]).forEach(([id, ten, cho, lv, gia]) => TRANG[id] = { id, ten, cho, lv, gia });
 
   const CAP = [null, { ten: 'Chậu đất nung' }, { ten: 'Chậu men ngọc', gia: 60 }, { ten: 'Chậu sứ vẽ lam', gia: 160 }, { ten: 'Chậu đá cẩm thạch', gia: 380 }, { ten: 'Chậu đồng thau', gia: 850 }];
   const SAU = { xanh: 'Sâu xanh', rua: 'Bọ rùa', sen: 'Ốc sên', buom: 'Bươm bướm', ong: 'Ong mật' };
@@ -170,17 +197,21 @@
     ['Thu 20 hoa quỳnh', 'thu.hoatrang', 20, 900, 5], ['Thu 20 quả cherry', 'thu.keomay', 20, 1200, 8],
     ['Thu 60 bông lúa', 'thu.lua', 60, 1300, 5], ['Thu 20 quả xoài', 'thu.xoai', 20, 1400, 5], ['Có 32 chậu cây', 'chau', 32, 1800, 6],
     ['Thu 30 bông lan hồ điệp', 'thu.lan', 30, 2000, 6], ['Thu 30 quả măng cụt', 'thu.mangcut', 30, 2500, 8], ['Có 40 chậu cây', 'chau', 40, 4000, 10],
+    ['Chăm cây 60 lần', 'cham', 60, 4000, 8], ['Nuôi 3 con vật', 'nuoi', 3, 4200, 8], ['Nhặt 20 quả trứng gà', 'sp.trungga', 20, 4500, 8], ['Cho vật nuôi ăn 40 bữa', 'an', 40, 4800, 8],
+    ['Lấy 20 bình sữa bò', 'sp.sua', 20, 5200, 10], ['Lấy 20 cuộn len', 'sp.len', 20, 6000, 10], ['Nuôi 12 con vật', 'nuoi', 12, 8000, 12], ['Có 56 chậu cây', 'chau', 56, 12000, 15],
   ];
 
   const rnd = n => Math.floor(Math.random() * n), boc = a => a[rnd(a.length)];
-  const vat = id => CAY[id] || MON[id] || BO[id];
+  const vat = id => CAY[id] || MON[id] || BO[id] || SP[id];
+  // Việc chăm cây: bình tưới, kéo tỉa, xẻng vun. Mỗi lần chăm bớt 9% giờ lớn; chăm từ 2 lần thì có thể thu thêm 1.
+  const CHAM = { tuoi: { ten: 'Cần tưới nước', xong: 'Đã tưới', hinh: 'binhtuoi' }, tia: { ten: 'Cần tỉa lá', xong: 'Đã tỉa lá', hinh: 'keotia' }, vun: { ten: 'Cần vun đất', xong: 'Đã vun đất', hinh: 'xeng' } };
   const xpCan = lv => Math.round(14 + 12 * Math.pow(lv, 1.55));
   const moCay = S => Object.values(CAY).filter(c => c.lv <= S.lv);
   const moMon = S => Object.values(MON).filter(m => m.lv <= S.lv);
   const co = (S, id) => S.kho[id] || 0;
 
   function moi(now) {
-    const S = { v: 1, xu: 20, lv: 1, xp: 0, bon: 3, chau: [], kho: {}, don: [], may: Object.fromEntries(Object.keys(MAY).map(k => [k, []])), sk: 1, trang: { co: [], bay: {} }, dem: { thu: {}, lam: 0, sau: 0, giao: 0, nang: 0, loaisau: {} }, nv: 0, qua: '', sauLuc: now + 15000 };
+    const S = { v: 1, xu: 20, lv: 1, xp: 0, bon: 3, chau: [], kho: {}, don: [], may: Object.fromEntries(Object.keys(MAY).map(k => [k, []])), sk: 1, trang: { co: [], bay: {} }, dem: { thu: {}, lam: 0, sau: 0, giao: 0, nang: 0, cham: 0, an: 0, tong: 0, vuot: 0, sp: {}, loaisau: {} }, nv: 0, qua: '', sauLuc: now + 15000, chamLuc: now + 6000, nuoi: [], ngay: null };
     for (let i = 0; i < 6; i++) S.chau.push({ c: null, cap: 1 });
     for (let i = 0; i < 3; i++) S.don.push(taoDon(S, i === 0));
     return S;
@@ -192,29 +223,35 @@
     const so = (x, d) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : d;
     for (const k of ['xu', 'xp', 'bon', 'nv']) S[k] = so(o[k], S[k]);
     S.lv = Math.max(1, so(o.lv, 1)); S.qua = String(o.qua || '');
-    S.chau = o.chau.slice(0, MAXCHAU).map(p => ({ c: CAY[p.c] ? p.c : null, t0: +p.t0 || now, t1: +p.t1 || now, cap: Math.min(5, Math.max(1, so(p.cap, 1))), sau: SAU[p.sau] ? p.sau : null }));
+    S.chau = o.chau.slice(0, MAXCHAU).map(p => ({ c: CAY[p.c] ? p.c : null, t0: +p.t0 || now, t1: +p.t1 || now, cap: Math.min(5, Math.max(1, so(p.cap, 1))), sau: SAU[p.sau] ? p.sau : null, can: CHAM[p.can] ? p.can : null, cs: Math.min(9, so(p.cs, 0)) }));
     while (S.chau.length < 6) S.chau.push({ c: null, cap: 1 });
     for (const k in o.kho || {}) if (vat(k)) S.kho[k] = so(o.kho[k], 0);
     S.don = [0, 1, 2].map(i => { const d = (o.don || [])[i]; return d && d.cho ? { cho: +d.cho || now } : d && KHACH[d.k] && d.can && Object.keys(d.can).every(vat) ? { k: d.k, can: Object.fromEntries(Object.entries(d.can).map(([a, b]) => [a, so(b, 1)])), xu: so(d.xu, 5), xp: so(d.xp, 2), bon: so(d.bon, 0) } : taoDon(S); });
     for (const k in MAY) S.may[k] = ((o.may || {})[k] || []).filter(j => MON[j.m]).slice(0, 3).map(j => ({ m: j.m, t1: +j.t1 || now }));
     const d = o.dem || {};
-    for (const k of ['lam', 'sau', 'giao', 'nang']) S.dem[k] = so(d[k], 0);
+    for (const k of ['lam', 'sau', 'giao', 'nang', 'cham', 'an', 'vuot']) S.dem[k] = so(d[k], 0);
+    for (const k in d.sp || {}) if (SP[k]) S.dem.sp[k] = so(d.sp[k], 0);
     for (const k in d.thu || {}) if (CAY[k]) S.dem.thu[k] = so(d.thu[k], 0);
+    S.dem.tong = so(d.tong, Object.values(S.dem.thu).reduce((a, b) => a + b, 0));
     for (const k in d.loaisau || {}) if (SAU[k]) S.dem.loaisau[k] = so(d.loaisau[k], 0);
     if (!o.sk) for (const b of Object.values(BO)) S.kho[b.id] = S.dem.loaisau[b.sau] || 0; // vườn cũ: trả lại số bọ đã bắt trước khi có nhà côn trùng
+    S.nuoi = (Array.isArray(o.nuoi) ? o.nuoi : []).filter(a => a && Object.hasOwn(NUOI, a.l)).filter((a, i, ds) => ds.slice(0, i).filter(b => b.l === a.l).length < NUOI[a.l].max).map(a => ({ l: a.l, ten: tenSach(a.ten) || NUOI[a.l].ten, than: Math.min(100, so(a.than, 0)), t0: so(a.t0, 0), t1: so(a.t1, 0), lon: so(a.lon, 0), ve: so(a.ve, 0) }));
+    const ng = o.ngay; if (ng && Array.isArray(ng.ds)) S.ngay = { ngay: String(ng.ngay || '').slice(0, 12), thuong: !!ng.thuong, ds: ng.ds.filter(v => v && Object.hasOwn(VIECNGAY, v.k)).slice(0, 3).map(v => ({ k: v.k, n: Math.max(1, so(v.n, 1)), dau: so(v.dau, 0), nhan: !!v.nhan })) };
     const tr = o.trang || {}; S.trang.co = (Array.isArray(tr.co) ? tr.co : []).filter(k => TRANG[k]);
     for (const c in CHO) if (S.trang.co.includes((tr.bay || {})[c]) && TRANG[tr.bay[c]].cho === c) S.trang.bay[c] = tr.bay[c];
     return S;
   }
 
+  // Khách chỉ đặt món làm từ trứng, sữa, len khi vườn đã nuôi con vật đó
+  const lamDuoc = (S, m) => Object.keys(m.can).every(k => MON[k] ? lamDuoc(S, MON[k]) : !SP[k] || S.nuoi.some(a => a.l === SP[k].nuoi && !a.lon));
   function taoDon(S, de) {
-    const can = {}, cay = moCay(S).slice(-7), ms = moMon(S).filter(m => !m.phan).slice(-8);
+    const can = {}, cay = moCay(S).slice(-7), ms = moMon(S).filter(m => !m.phan && lamDuoc(S, m)).slice(-8), sp = Object.values(SP).filter(p => S.nuoi.some(a => a.l === p.nuoi && !a.lon));
     const loai = de ? 1 : 1 + rnd(S.lv >= 3 ? 3 : 2);
     let tien = 0, xp = 0;
     for (let i = 0; i < loai; i++) {
-      const m = ms.length && Math.random() < .3, v = de ? CAY.dau : boc(m ? ms : cay);
+      const m = ms.length && Math.random() < .3, u = !de && !m && sp.length && Math.random() < .25, v = de ? CAY.dau : boc(m ? ms : u ? sp : cay);
       if (can[v.id]) continue;
-      const n = can[v.id] = m ? 1 + rnd(2) : 2 + rnd(S.lv < 5 ? 3 : 5);
+      const n = can[v.id] = m || u ? 1 + rnd(2) : 2 + rnd(S.lv < 5 ? 3 : 5);
       tien += v.ban * n; xp += v.xp * n * .6;
     }
     const dung = S.don.filter(d => d && d.k).map(d => d.k);
@@ -234,19 +271,19 @@
     const p = S.chau[i], c = CAY[id];
     if (!p || p.c || !c || c.lv > S.lv) return 'Chưa trồng được';
     if (S.xu < c.hat) return 'Không đủ xu mua hạt';
-    S.xu -= c.hat; p.c = id; p.t0 = now; p.t1 = now + c.t * 1000 * (1 - .08 * (p.cap - 1)); p.sau = null;
+    S.xu -= c.hat; p.c = id; p.t0 = now; p.t1 = now + c.t * 1000 * (1 - .08 * (p.cap - 1)); p.sau = null; p.can = null; p.cs = 0;
   }
   function thu(S, i, now) {
     const p = S.chau[i]; if (!p || !chin(p, now)) return null;
-    const c = CAY[p.c], n = 2 + (Math.random() < .12 * (p.cap - 1) ? 1 : 0);
-    S.kho[c.id] = co(S, c.id) + n; S.dem.thu[c.id] = (S.dem.thu[c.id] || 0) + n;
-    p.c = null; p.sau = null;
-    return { c, n, len: congXp(S, c.xp) };
+    const c = CAY[p.c], them = p.cs >= 2 && Math.random() < .5 ? 1 : 0, n = 2 + (Math.random() < .12 * (p.cap - 1) ? 1 : 0) + them;
+    S.kho[c.id] = co(S, c.id) + n; S.dem.thu[c.id] = (S.dem.thu[c.id] || 0) + n; S.dem.tong += n;
+    p.c = null; p.sau = null; p.can = null; p.cs = 0;
+    return { c, n, them, len: congXp(S, c.xp) };
   }
   function bon(S, i, now) {
     const p = S.chau[i]; if (!p || !p.c || chin(p, now)) return 'Phân bón dùng cho cây đang lớn';
     if (S.bon < 1) return 'Hết phân bón. Bắt bọ và giao đơn để có thêm';
-    S.bon--; p.t1 = now; p.sau = null;
+    S.bon--; p.t1 = now; p.sau = null; p.can = null;
   }
   function bat(S, i) {
     const p = S.chau[i]; if (!p || !p.sau) return null;
@@ -255,12 +292,79 @@
     const id = Object.values(BO).find(b => b.sau === l).id; S.kho[id] = co(S, id) + 1;
     return { l, id, xu, b, len: congXp(S, 2) };
   }
+  function chamCay(S, i, now) {
+    const p = S.chau[i]; if (!p || !p.c || !p.can || chin(p, now)) return null;
+    const k = p.can, bot = Math.min(p.t1 - now, (p.t1 - p.t0) * .09); p.can = null; p.cs = (p.cs || 0) + 1; p.t1 -= bot; p.t0 -= bot * .5; S.dem.cham++;
+    return { k, bot, len: congXp(S, 1 + Math.floor(S.lv / 10)) };
+  }
+
+  // ---- Chuồng trại
+  const tenSach = t => String(t || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const TENHAY = { ga: ['Mơ', 'Nắng', 'Mận', 'Thóc'], vit: ['Bông', 'Sương', 'Mây', 'Lội'], tho: ['Nâu', 'Hạt Dẻ', 'Cốm'], bo: ['Sao', 'Đốm', 'Mộc'], cuu: ['Bông Gòn', 'Kem', 'Tuyết'], de: ['Quế', 'Gừng', 'Mật'] };
+  const dem1 = (S, l) => S.nuoi.filter(a => a.l === l).length;
+  const giaNuoi = (S, l) => Math.round(NUOI[l].gia * Math.pow(1.6, dem1(S, l)));
+  const themCon = (S, l, lon) => { const co1 = S.nuoi.map(a => a.ten), a = { l, ten: TENHAY[l].find(t => !co1.includes(t)) || NUOI[l].ten, than: 0, t0: 0, t1: 0, lon, ve: 0 }; S.nuoi.push(a); return a; };
+  function muaNuoi(S, l) {
+    const n = NUOI[l]; if (!n) return 'Không có con này';
+    if (S.lv < n.lv) return 'Mở ở cấp ' + n.lv; if (dem1(S, l) >= n.max) return 'Chuồng ' + n.ten.toLowerCase() + ' đã đủ'; if (S.xu < giaNuoi(S, l)) return 'Cần ' + giaNuoi(S, l) + ' xu';
+    S.xu -= giaNuoi(S, l); themCon(S, l, 0);
+  }
+  // con: con non đang lớn; doi: chờ ăn; dang: đang cho sản phẩm; san: lấy được rồi
+  const trangThai = (a, now) => a.lon > now ? 'con' : !a.t1 ? 'doi' : now >= a.t1 ? 'san' : 'dang';
+  const thanThem = (a, n) => { a.than = Math.min(100, a.than + n); };
+  // Đổ một phần thức ăn vào máng: con đói đầu tiên ăn được món này sẽ ăn. Có i thì cho đúng con đó.
+  function choAn(S, mon, now, i) {
+    const an = a => a && trangThai(a, now) === 'doi' && NUOI[a.l].an[mon], ds = S.nuoi.filter(an), a = i === undefined ? ds.find(a => co(S, mon) >= NUOI[a.l].an[mon]) || ds[0] : an(S.nuoi[i]) ? S.nuoi[i] : null;
+    if (!a) return { loi: S.nuoi.some(a => NUOI[a.l].an[mon]) ? 'Chưa có con nào đói' : 'Không con nào trong chuồng ăn món này' };
+    const n = NUOI[a.l], sl = n.an[mon]; if (co(S, mon) < sl) return { loi: `Cần ${sl} ${vat(mon).ten.toLowerCase()} cho một bữa của ${n.ten.toLowerCase()}` };
+    S.kho[mon] -= sl; a.t0 = now; a.t1 = now + n.t * 1000; thanThem(a, 2); S.dem.an++; return { i: S.nuoi.indexOf(a), a, sl };
+  }
+  // tot: làm khéo (vắt đúng nhịp, xén sạch) từ 0 đến 1. Càng thân và càng khéo càng dễ được thêm một phần.
+  function layNuoi(S, i, now, tot = .5) {
+    const a = S.nuoi[i]; if (!a || trangThai(a, now) !== 'san') return null;
+    const n = NUOI[a.l], sp = SP[n.sp], them = Math.random() < a.than / 200 + kep01(tot) * .3 ? 1 : 0, sl = 1 + them;
+    a.t0 = a.t1 = 0; S.kho[sp.id] = co(S, sp.id) + sl; S.dem.sp[sp.id] = (S.dem.sp[sp.id] || 0) + sl; thanThem(a, 3);
+    let con = null; if (dem1(S, a.l) < n.max && S.nuoi.filter(b => b.l === a.l && trangThai(b, now) !== 'con' && b.than >= 40).length >= 2 && Math.random() < .12) con = themCon(S, a.l, now + 600000);
+    return { a, sp, sl, them, con, len: congXp(S, sp.xp) };
+  }
+  const kep01 = x => Math.max(0, Math.min(1, +x || 0));
+  function vuotVe(S, i, now) { // mỗi con một phút một lần
+    const a = S.nuoi[i]; if (!a) return null; if (now < a.ve + 60000) return { cho: a.ve + 60000 - now };
+    a.ve = now; thanThem(a, 4); S.dem.vuot++; return { a, len: congXp(S, 2) };
+  }
+  function datTen(S, i, t) { const s = tenSach(t); if (!S.nuoi[i] || !s) return 'Tên chưa hợp lệ'; S.nuoi[i].ten = s; }
+
+  // ---- Việc mỗi ngày: ba việc, chọn theo ngày nên mở lại vẫn là ba việc đó
+  const spTong = S => Object.values(S.dem.sp).reduce((a, b) => a + b, 0), coNuoi = S => S.nuoi.length > 0;
+  const VIECNGAY = {
+    cham: { ten: n => `Chăm cây ${n} lần`, n: 20, dem: S => S.dem.cham }, thu: { ten: n => `Thu hoạch ${n} nông sản`, n: 60, dem: S => S.dem.tong }, giao: { ten: n => `Giao ${n} đơn hàng`, n: 6, dem: S => S.dem.giao },
+    sau: { ten: n => `Bắt ${n} con bọ`, n: 12, dem: S => S.dem.sau }, lam: { ten: n => `Làm ${n} món ở xưởng`, n: 4, dem: S => S.dem.lam, khi: S => S.lv >= 3 },
+    an: { ten: n => `Cho vật nuôi ăn ${n} bữa`, n: 5, dem: S => S.dem.an, khi: coNuoi }, sp: { ten: n => `Lấy ${n} trứng, sữa, len hoặc lông`, n: 5, dem: spTong, khi: coNuoi }, vuot: { ten: n => `Vuốt ve vật nuôi ${n} lần`, n: 4, dem: S => S.dem.vuot, khi: coNuoi },
+  };
+  function taoNgay(S, ngay) {
+    if (S.ngay && S.ngay.ngay === ngay) return; let h = 7; for (const c of ngay) h = (h * 31 + c.charCodeAt(0)) % 99991;
+    const ds = Object.keys(VIECNGAY).filter(k => !VIECNGAY[k].khi || VIECNGAY[k].khi(S)), ra = coNuoi(S) ? ['an', 'sp', 'vuot'][h % 3] : null, chon = ra ? [ra] : [];
+    while (chon.length < 3) { h = (h * 137 + 41) % 99991; const k = ds[h % ds.length]; if (!chon.includes(k)) chon.push(k); }
+    S.ngay = { ngay, thuong: false, ds: chon.map(k => ({ k, n: VIECNGAY[k].n, dau: VIECNGAY[k].dem(S), nhan: false })) };
+  }
+  const viecNgay = S => (S.ngay ? S.ngay.ds : []).map(v => { const x = Math.max(0, Math.min(v.n, VIECNGAY[v.k].dem(S) - v.dau)); return { ten: VIECNGAY[v.k].ten(v.n), n: v.n, v: x, xu: 30 + S.lv * 12, bon: 2, xong: x >= v.n, nhan: v.nhan }; });
+  function nhanNgay(S, i) {
+    const v = viecNgay(S)[i]; if (!v || !v.xong || v.nhan) return null; S.ngay.ds[i].nhan = true; S.xu += v.xu; S.bon += v.bon; const r = { xu: v.xu, bon: v.bon, het: false };
+    if (!S.ngay.thuong && S.ngay.ds.every(d => d.nhan)) { S.ngay.thuong = true; r.het = true; r.xu += 50 + S.lv * 20; r.bon += 5; S.xu += 50 + S.lv * 20; S.bon += 5; } return r;
+  }
+
   function nhip(S, now) { // gọi đều đặn: thả bọ, đón khách mới
     if (now >= S.sauLuc) {
       S.sauLuc = now + 8000 + rnd(9000);
       const a = S.chau.filter(p => p.c && !p.sau && !chin(p, now));
       if (a.length && S.chau.filter(p => p.sau).length < 3) boc(a).sau = boc(Object.keys(SAU));
     }
+    if (now >= (S.chamLuc || 0)) { // vườn càng nhiều cây đang lớn thì việc chăm đến càng dày
+      const a = S.chau.filter(p => p.c && !p.can && !p.sau && p.t1 - now > 12000 && (p.cs || 0) < 4), dang = S.chau.filter(p => p.can).length, lon = S.chau.filter(p => p.c && !chin(p, now)).length;
+      S.chamLuc = now + Math.max(1800, 9000 - lon * 180) * (.7 + Math.random() * .6); if (a.length && dang < Math.max(2, Math.ceil(lon * .2))) boc(a).can = boc(Object.keys(CHAM));
+    }
+    for (const p of S.chau) if (p.can && (!p.c || chin(p, now))) p.can = null;
+    for (const a of S.nuoi) if (a.lon && now >= a.lon) a.lon = 0;
     S.don.forEach((d, i) => { if (d.cho && now >= d.cho) S.don[i] = taoDon(S); });
   }
   const duDon = (S, d) => !!d.can && Object.entries(d.can).every(([k, n]) => co(S, k) >= n);
@@ -271,13 +375,15 @@
     return { d, len: congXp(S, d.xp) };
   }
   const tuChoi = (S, i, now) => { S.don[i] = { cho: now + 12000 }; };
-  const giaChau = S => { const n = S.chau.length; return Math.round(40 * Math.pow(1.24, Math.min(n, 40) - 6) * Math.pow(1.05, Math.max(0, n - 40))); };
+  // Tiệm chậu: chậu đất chỉ đắt thêm 10 xu mỗi chậu. Chậu đẹp cộng thêm đúng số tiền nâng cấp, nên mua thẳng hay nâng dần đều tốn như nhau.
+  const giaChau = (S, cap = 1) => 40 + 10 * Math.max(0, S.chau.length - 6) + CAP.slice(2, cap + 1).reduce((a, c) => a + c.gia, 0);
   const lvChau = S => S.chau.length < 24 ? S.chau.length - 4 : 20 + Math.ceil((S.chau.length - 23) * .6);
-  function muaChau(S) {
+  function muaChau(S, cap = 1) {
+    if (!CAP[cap]) return 'Không có loại chậu này';
     if (S.chau.length >= MAXCHAU) return 'Đã đủ chậu';
     if (S.lv < lvChau(S)) return 'Cần lên cấp ' + lvChau(S);
-    if (S.xu < giaChau(S)) return 'Cần ' + giaChau(S) + ' xu';
-    S.xu -= giaChau(S); S.chau.push({ c: null, cap: 1 });
+    if (S.xu < giaChau(S, cap)) return 'Cần ' + giaChau(S, cap) + ' xu';
+    S.xu -= giaChau(S, cap); S.chau.push({ c: null, cap });
   }
   function nang(S, i) {
     const p = S.chau[i], c = p && CAP[p.cap + 1]; if (!c) return 'Chậu này đã đẹp nhất rồi';
@@ -307,9 +413,9 @@
   function ban(S, id, n) { n = Math.min(n, co(S, id)); S.kho[id] = co(S, id) - n; S.xu += n * vat(id).ban; return n * vat(id).ban; }
   function nhiemVu(S) {
     let m = NV[S.nv];
-    if (!m) { const k = S.nv - NV.length + 1; m = ['Giao tổng cộng ' + (40 + k * 25) + ' đơn', 'giao', 40 + k * 25, 600 + k * 100, 4]; }
+    if (!m) { const k = S.nv - 28 + 1; m = ['Giao tổng cộng ' + (40 + k * 25) + ' đơn', 'giao', 40 + k * 25, 600 + k * 100, 4]; }
     const [ten, k, n, xu, b] = m;
-    const v = k === 'chau' ? S.chau.length : k.startsWith('thu.') ? S.dem.thu[k.slice(4)] || 0 : S.dem[k];
+    const v = k === 'chau' ? S.chau.length : k === 'nuoi' ? S.nuoi.length : k.startsWith('sp.') ? S.dem.sp[k.slice(3)] || 0 : k.startsWith('thu.') ? S.dem.thu[k.slice(4)] || 0 : S.dem[k];
     return { ten, n, v: Math.min(v, n), xu, bon: b, xong: v >= n };
   }
   function nhanNv(S) { const m = nhiemVu(S); if (!m.xong) return null; S.nv++; S.xu += m.xu; S.bon += m.bon; return m; }
@@ -317,6 +423,6 @@
   const sao = n => n >= 200 ? 3 : n >= 60 ? 2 : n >= 10 ? 1 : 0;
   const vung = lv => Math.min(VUNG.length - 1, Math.floor((lv - 1) / 4));
 
-  g.L = { CAY, MAY, MON, BO, TRANG, CHO, bayTrang, CAP, SAU, KHACH, VUNG, MAXCHAU, vat, co, xpCan, moCay, moMon, moi, sua, chin, pha, trong, thu, bon, bat, nhip, duDon, giao, tuChoi, giaChau, lvChau, muaChau, nang, lam, lay, ban, nhiemVu, nhanNv, quaNgay, sao, vung };
+  g.L = { CAY, MAY, MON, BO, TRANG, CHO, bayTrang, CAP, SAU, KHACH, VUNG, MAXCHAU, vat, co, xpCan, moCay, moMon, moi, sua, chin, pha, trong, thu, bon, bat, nhip, duDon, giao, tuChoi, giaChau, lvChau, muaChau, nang, lam, lay, ban, nhiemVu, nhanNv, quaNgay, NUOI, SP, CHAM, chamCay, dem1, giaNuoi, muaNuoi, trangThai, choAn, layNuoi, vuotVe, datTen, taoNgay, viecNgay, nhanNgay, sao, vung };
   if (typeof module !== 'undefined') module.exports = g.L;
 })(typeof window !== 'undefined' ? window : {});

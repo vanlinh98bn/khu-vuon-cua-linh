@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Khu Vườn">
 <meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="kieu.css?v=6">
+<link rel="stylesheet" href="kieu.css?v=13">
 </head>
 <body>
 <div id="troi" aria-hidden="true"></div>
@@ -24,20 +24,25 @@
 </header>
 <div id="giua">
   <aside id="ben"><button id="nv"></button><section id="khach" aria-label="Đơn đặt hàng"></section></aside>
-  <main><div id="gian"><div id="tTran" aria-hidden="true"></div><div id="ke" aria-hidden="true"></div><div id="tCot" aria-hidden="true"></div><div id="vuon" role="group" aria-label="Khu vườn"></div></div><div id="tDat" aria-hidden="true"></div></main>
+  <main><div id="tTran" aria-hidden="true"></div><div id="gian"><div id="ke" aria-hidden="true"></div><div id="tCot" aria-hidden="true"></div><div id="vuon" role="group" aria-label="Khu vườn"></div></div><div id="tDat" aria-hidden="true"></div></main>
 </div>
+<section id="trai" aria-label="Chuồng trại" hidden><div id="tCuon"><div id="tBai"></div></div></section>
 <footer id="chan">
-  <div class="viec">
-    <button id="bThu" data-h="liem">Thu hết</button><button id="bTrong" data-h="lua">Gieo hết</button><button id="bXuong" data-h="bmay">Xưởng</button><button id="bKho" data-h="gio">Kho</button><button id="bSo" data-h="huongduong">Sổ cây</button><button id="bTrang" data-h="denlongnho">Trang trí</button><button id="bCai" data-h="banhrang">Cài đặt</button>
+  <div class="viec cua-trai"><button id="bVe" data-h="lua">Về vườn</button><button id="bMua" data-h="trungga">Mua vật nuôi</button><button id="bKho2" data-h="gio">Kho</button><button id="bViec" data-h="tuixu">Việc hôm nay</button></div>
+  <div class="khay cua-trai"><p id="tLoi"></p><div id="tAn" role="group" aria-label="Thức ăn cho vật nuôi"></div></div>
+  <div class="viec cua-vuon">
+    <button id="bThu" data-h="liem">Thu hết</button><button id="bTrong" data-h="lua">Gieo hết</button><button id="bTrai" data-h="chuong">Chuồng</button><button id="bXuong" data-h="bmay">Xưởng</button><button id="bKho" data-h="gio">Kho</button><button id="bSo" data-h="huongduong">Sổ cây</button><button id="bTrang" data-h="denlongnho">Trang trí</button><button id="bCai" data-h="banhrang">Cài đặt</button>
   </div>
-  <div class="khay"><div id="loc" role="group" aria-label="Lọc hạt giống"></div>
+  <div class="khay cua-vuon"><select id="loc" aria-label="Lọc hạt giống"></select>
   <div id="hat" role="group" aria-label="Hạt giống và dụng cụ"></div></div>
 </footer>
 <div id="hop" hidden><div role="dialog" aria-modal="true" aria-labelledby="hopTen"><header><h2 id="hopTen"></h2><button id="hopDong">Đóng</button></header><div id="hopIn"></div></div></div>
+<div id="tGio" aria-hidden="true"></div>
 <div id="bao" role="status"></div>
-<script src="luat.js?v=6"></script>
-<script src="ve.js?v=6"></script>
-<script src="am.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="luat.js?v=13"></script>
+<script src="ve.js?v=13"></script>
+<script src="am.js?v=13"></script>
+<script src="trai.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
